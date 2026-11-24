@@ -604,7 +604,8 @@
               <th class="num">② 직수행 견적</th>
               <th class="num">③ 실제 수행비</th>
               <th class="num" title="① − ②">영업팀 이익<div class="th-sub">① − ②</div></th>
-              <th class="num" title="② − ③">미화팀 이익<div class="th-sub">② − ③</div></th>
+              <th class="num" title="견적 10% + (견적 70% − 실제 수행비)">미화팀 이익<div class="th-sub">견적 10% + 절감액</div></th>
+              <th class="num" title="견적 × 20%">회사 이윤<div class="th-sub">견적 × 20%</div></th>
               <th class="num" title="① − ③">회사 전체 이익<div class="th-sub">① − ③</div></th>
               <th class="num">전체 이익률</th>
             </tr>
@@ -615,8 +616,10 @@
       </div>
     </div>
     <div style="font-size:12px;color:var(--gray-400);margin-top:10px;line-height:1.7;">
-      · 영업팀 이익 = 월 매출 − 직수행 견적 (영업이익 탭과 같은 금액) · 미화팀 이익 = 직수행 견적 − 실제 수행비 · 회사 전체 이익 = 월 매출 − 실제 수행비 (= 영업팀 이익 + 미화팀 이익)<br>
-      · 미화팀 이익·회사 전체 이익의 합계는 실제 수행비를 입력한 건물만 계산해요 · 매출·견적은 건물 탭의 수정 화면에서 바꿀 수 있어요
+      · 직수행 견적 = 실제 수행비 기준 70% + 미화팀 10% + 회사 이윤 20%<br>
+      · 영업팀 이익 = 월 매출 − 직수행 견적 (영업이익 탭과 같은 금액) · 회사 이윤 = 견적 × 20% (고정)<br>
+      · 미화팀 이익 = 견적 10% + 절감액(견적 70% − 실제 수행비) — 70%보다 적게 쓰면 미화팀 이익이 늘고, 많이 쓰면 줄어요<br>
+      · 회사 전체 이익 = 월 매출 − 실제 수행비 = 영업팀 이익 + 미화팀 이익 + 회사 이윤 · 미화팀 이익·회사 전체 이익 합계는 실제 수행비를 입력한 건물만 계산해요
     </div>
   </div>
 
@@ -2430,6 +2433,10 @@ function renderSettlement() {
 function directCostRec(bId, month) {
   return (DB.directCosts || []).find(d => d.building_id === bId && d.month === month) || null;
 }
+// 직수행 견적 배분: 실제 수행비 기준 70% / 미화팀 10% / 회사 이윤 20%
+const DIRECT_COST_RATE = 0.7;
+const DIRECT_TEAM_RATE = 0.1;
+const DIRECT_COMPANY_RATE = 0.2;
 function renderDirect(force) {
   const tbody = document.getElementById('dcTable');
   if (!tbody || !isFull()) return;
@@ -2445,59 +2452,73 @@ function renderDirect(force) {
     const revenue = b.contract_amount || 0;
     const quote = b.direct_quote == null ? null : Number(b.direct_quote);
     const actual = rec ? rec.amount : null;
-    const salesProfit = quote === null ? null : revenue - quote;                    // ① − ②
-    const teamProfit = quote === null || actual === null ? null : quote - actual;   // ② − ③
-    const totalProfit = actual === null ? null : revenue - actual;                  // ① − ③
+    const salesProfit = quote === null ? null : revenue - quote;                                   // ① − ②
+    const companyProfit = quote === null ? null : Math.round(quote * DIRECT_COMPANY_RATE);         // ② × 20%
+    const teamBase = quote === null ? null : Math.round(quote * DIRECT_TEAM_RATE);                 // ② × 10%
+    const saving = quote === null || actual === null ? null : Math.round(quote * DIRECT_COST_RATE) - actual; // ② × 70% − ③
+    const teamProfit = saving === null ? null : quote - actual - companyProfit;                    // = 10% + 절감액
+    const costRate = quote && actual !== null ? actual / quote * 100 : null;
+    const totalProfit = actual === null ? null : revenue - actual;                                 // ① − ③
     const margin = totalProfit === null || !revenue ? null : totalProfit / revenue * 100;
-    return { b, revenue, quote, actual, salesProfit, teamProfit, totalProfit, margin };
+    return { b, revenue, quote, actual, salesProfit, companyProfit, teamBase, saving, teamProfit, costRate, totalProfit, margin };
   });
   const entered = rows.filter(r => r.actual !== null);
   const sum = (arr, f) => arr.reduce((s, r) => s + (r[f] || 0), 0);
   const has = (arr, f) => arr.filter(r => r[f] !== null);
   const tRev = sum(rows, 'revenue'), tQuote = sum(rows, 'quote');
   const tSales = sum(has(rows, 'salesProfit'), 'salesProfit');
+  const tCompany = sum(has(rows, 'companyProfit'), 'companyProfit');
   const eAct = sum(entered, 'actual');
   const teamRows = has(rows, 'teamProfit'), tTeam = sum(teamRows, 'teamProfit');
+  const tTeamBase = sum(teamRows, 'teamBase'), tSaving = sum(teamRows, 'saving');
+  const eQuote = sum(teamRows, 'quote');
   const eRev = sum(entered, 'revenue'), tTotal = eRev - eAct;
   const tMargin = eRev ? tTotal / eRev * 100 : null;
   const ms = marginStatus(tMargin);
   const signWon = v => (v > 0 ? '+' : v < 0 ? '-' : '') + fmtWon(Math.abs(v));
   const col = v => v === null ? '' : v < 0 ? 'summary-negative' : 'summary-positive';
   const kcol = v => v < 0 ? '#DC2626' : '#16A34A';
+  const sub = t => `<div class="pf-vendor" style="text-align:right;">${t}</div>`;
+  const won = v => v < 0 ? signWon(v) : fmtWon(v);   // 음수는 -₩ 형식
   document.getElementById('dcCards').innerHTML = `
     <div class="card"><div class="card-label">① 월 매출</div><div class="card-value">${fmtWon(tRev)}</div><div class="card-sub">직수행 ${rows.length}개 건물</div></div>
     <div class="card"><div class="card-label">② 직수행 견적</div><div class="card-value">${fmtWon(tQuote)}</div><div class="card-sub">견적 입력 ${has(rows, 'quote').length} / ${rows.length}</div></div>
-    <div class="card"><div class="card-label">③ 실제 수행비</div><div class="card-value">${fmtWon(eAct)}</div><div class="card-sub">입력 ${entered.length} / ${rows.length}</div></div>
-    <div class="card"><div class="card-label">영업팀 이익 <span class="th-sub" style="display:inline;">① − ②</span></div><div class="card-value" style="color:${kcol(tSales)};">${fmtWon(tSales)}</div><div class="card-sub">영업이익 탭과 같은 금액</div></div>
-    <div class="card"><div class="card-label">미화팀 이익 <span class="th-sub" style="display:inline;">② − ③</span></div><div class="card-value" style="color:${kcol(tTeam)};">${teamRows.length ? signWon(tTeam) : '-'}</div><div class="card-sub">견적보다 ${tTeam < 0 ? '초과' : '절감'} (${teamRows.length}개 건물)</div></div>
-    <div class="card"><div class="card-label">회사 전체 이익 <span class="th-sub" style="display:inline;">① − ③</span></div><div class="card-value" style="color:${kcol(tTotal)};">${entered.length ? fmtWon(tTotal) : '-'}</div><div class="card-sub">이익률 <strong style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</strong></div></div>`;
+    <div class="card"><div class="card-label">③ 실제 수행비</div><div class="card-value">${fmtWon(eAct)}</div><div class="card-sub">입력 ${entered.length} / ${rows.length}${eQuote ? ` · 견적의 ${(eAct / eQuote * 100).toFixed(1)}%` : ''}</div></div>
+    <div class="card"><div class="card-label">영업팀 이익 <span class="th-sub" style="display:inline;">① − ②</span></div><div class="card-value" style="color:${kcol(tSales)};">${won(tSales)}</div><div class="card-sub">영업이익 탭과 같은 금액</div></div>
+    <div class="card"><div class="card-label">미화팀 이익 <span class="th-sub" style="display:inline;">10% + 절감액</span></div><div class="card-value" style="color:${kcol(tTeam)};">${teamRows.length ? won(tTeam) : '-'}</div><div class="card-sub">${teamRows.length ? `기본 ${fmtWon(tTeamBase)} · 절감 ${signWon(tSaving)}` : '실제 수행비 입력 후 계산'}</div></div>
+    <div class="card"><div class="card-label">회사 이윤 <span class="th-sub" style="display:inline;">견적 × 20%</span></div><div class="card-value" style="color:${kcol(tCompany)};">${won(tCompany)}</div><div class="card-sub">견적 기준 고정</div></div>
+    <div class="card"><div class="card-label">회사 전체 이익 <span class="th-sub" style="display:inline;">① − ③</span></div><div class="card-value" style="color:${kcol(tTotal)};">${entered.length ? won(tTotal) : '-'}</div><div class="card-sub">이익률 <strong style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</strong></div></div>`;
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><div class="empty-icon">🧽</div><p>직수행 건물이 없어요. 건물 탭 → 수정에서 수행방식을 \'직수행\'으로 지정해주세요.</p></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty"><div class="empty-icon">🧽</div><p>직수행 건물이 없어요. 건물 탭 → 수정에서 수행방식을 \'직수행\'으로 지정해주세요.</p></div></td></tr>';
     document.getElementById('dcFoot').innerHTML = '';
     return;
   }
   const dash = '<span class="pf-missing">-</span>';
   tbody.innerHTML = rows.map(r => {
     const st = marginStatus(r.margin);
+    const rateColor = r.costRate === null ? '' : r.costRate > DIRECT_COST_RATE * 100 ? '#DC2626' : '#16A34A';
     return `<tr style="cursor:default;">
       <td><span class="badge ${r.b.branch === '강남' ? 'badge-blue' : 'badge-green'}">${r.b.branch || '-'}</span></td>
       <td><strong style="cursor:pointer;" onclick="openBuildingModal('${r.b.id}')">${r.b.name}</strong></td>
       <td class="num">${fmtWon(r.revenue)}</td>
       <td class="num">${r.quote === null ? '<span class="pf-missing">미입력</span>' : fmtWon(r.quote)}</td>
       <td class="num"><input class="dc-input ${r.actual === null ? 'empty' : ''}" type="number" min="0" placeholder="입력" value="${r.actual === null ? '' : r.actual}"
-        data-b="${r.b.id}" onchange="saveDirectCost(this)" onkeydown="if(event.key==='Enter')this.blur()"></td>
-      <td class="num ${col(r.salesProfit)}">${r.salesProfit === null ? dash : fmtWon(r.salesProfit)}</td>
-      <td class="num ${col(r.teamProfit)}">${r.teamProfit === null ? dash : signWon(r.teamProfit)}</td>
-      <td class="num ${col(r.totalProfit)}" style="font-weight:700;">${r.totalProfit === null ? dash : fmtWon(r.totalProfit)}</td>
+        data-b="${r.b.id}" onchange="saveDirectCost(this)" onkeydown="if(event.key==='Enter')this.blur()">
+        ${r.costRate === null ? '' : `<div class="pf-vendor" style="text-align:right;color:${rateColor};">견적의 ${r.costRate.toFixed(1)}%</div>`}</td>
+      <td class="num ${col(r.salesProfit)}">${r.salesProfit === null ? dash : won(r.salesProfit)}</td>
+      <td class="num ${col(r.teamProfit)}">${r.teamProfit === null ? dash : won(r.teamProfit) + sub(`기본 ${fmtWon(r.teamBase)} · ${r.saving >= 0 ? '절감' : '초과'} ${signWon(r.saving)}`)}</td>
+      <td class="num ${col(r.companyProfit)}">${r.companyProfit === null ? dash : won(r.companyProfit)}</td>
+      <td class="num ${col(r.totalProfit)}" style="font-weight:700;">${r.totalProfit === null ? dash : won(r.totalProfit)}</td>
       <td class="num" style="color:${st.color};font-weight:600;">${r.margin === null ? dash : r.margin.toFixed(1) + '%'}</td>
     </tr>`;
   }).join('');
   document.getElementById('dcFoot').innerHTML = `<tr>
     <td colspan="2">합계 (${rows.length}개 · 수행비 입력 ${entered.length}개)</td>
     <td class="num">${fmtWon(tRev)}</td><td class="num">${fmtWon(tQuote)}</td><td class="num">${fmtWon(eAct)}</td>
-    <td class="num ${col(tSales)}">${fmtWon(tSales)}</td>
-    <td class="num ${col(tTeam)}">${teamRows.length ? signWon(tTeam) : '-'}</td>
-    <td class="num ${col(tTotal)}">${entered.length ? fmtWon(tTotal) : '-'}</td>
+    <td class="num ${col(tSales)}">${won(tSales)}</td>
+    <td class="num ${col(tTeam)}">${teamRows.length ? won(tTeam) : '-'}</td>
+    <td class="num ${col(tCompany)}">${won(tCompany)}</td>
+    <td class="num ${col(tTotal)}">${entered.length ? won(tTotal) : '-'}</td>
     <td class="num" style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</td>
   </tr>`;
 }
