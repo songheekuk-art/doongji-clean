@@ -3,190 +3,2753 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>둥지 운영 플랫폼</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<title>둥지 청소운영 대시보드</title>
 <style>
   :root {
     --blue: #3B8CE4;
-    --blue-d: #1f6fc9;
-    --ink: #1b2733;
-    --mut: #6b7785;
-    --bg: #f0f4f9;
-    --card: #fff;
-    --line: #e4e9f0;
+    --blue-dark: #2970C8;
+    --blue-light: #EBF3FD;
+    --blue-mid: #C7DDF9;
+    --green: #16A34A;
+    --green-light: #DCFCE7;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+    --yellow: #D97706;
+    --yellow-light: #FEF3C7;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1;
+    --gray-400: #94A3B8;
+    --gray-500: #64748B;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1E293B;
+    --gray-900: #0F172A;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Noto Sans KR', -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; font-size: 14px; }
+
+  /* HEADER */
+  .header { background: #fff; border-bottom: 1px solid var(--gray-200); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .header-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--blue); }
+  .header-logo span { color: var(--gray-800); }
+  .header-meta { font-size: 12px; color: var(--gray-400); }
+  .db-status { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .db-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gray-300); }
+  .db-dot.ok { background: var(--green); }
+  .db-dot.err { background: var(--red); }
+
+  /* SETUP BANNER */
+
+
+  /* NAV TABS */
+  .nav { background: #fff; border-bottom: 1px solid var(--gray-200); padding: 0 24px; display: flex; gap: 0; overflow-x: auto; }
+  .nav-tab { padding: 14px 18px; font-size: 13px; font-weight: 500; color: var(--gray-500); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; }
+  .nav-tab:hover { color: var(--blue); }
+  .nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+  /* MAIN */
+  .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* CARDS ROW */
+  .cards-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .card-label { font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .card-value { font-size: 26px; font-weight: 700; color: var(--gray-900); }
+  .card-value.blue { color: var(--blue); }
+  .card-value.green { color: var(--green); }
+  .card-value.red { color: var(--red); }
+  .card-sub { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+  /* SECTION */
+  .section { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden; }
+  .section-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+  .section-body { padding: 0; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-ghost { background: transparent; color: var(--gray-600); border: 1px solid var(--gray-200); }
+  .btn-ghost:hover { background: var(--gray-50); }
+  .btn-danger { background: var(--red-light); color: var(--red); border: none; }
+  .btn-danger:hover { background: #FECACA; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-green { background: var(--green-light); color: var(--green); border: none; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { padding: 10px 16px; font-size: 11px; font-weight: 600; color: var(--gray-400); text-align: left; background: var(--gray-50); border-bottom: 1px solid var(--gray-200); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--gray-100); font-size: 13px; color: var(--gray-700); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+  .badge-gray { background: var(--gray-100); color: var(--gray-500); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; }
+  .modal { background: #fff; border-radius: 14px; padding: 28px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; overflow-x: visible; box-shadow: var(--shadow-md); position: relative; }
+  .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--gray-900); }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; position: relative; z-index: 400; background: #fff; }
+
+  /* FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 5px; }
+  .form-input, .form-select, .form-textarea { width: 100%; border: 1px solid var(--gray-200); border-radius: 7px; padding: 9px 12px; font-size: 13px; color: var(--gray-800); background: #fff; transition: border 0.15s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,140,228,0.12); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-hint { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+  /* PROFIT BAR */
+  .profit-bar { height: 6px; border-radius: 3px; background: var(--gray-100); overflow: hidden; margin-top: 4px; }
+  .profit-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.4s; }
+  .profit-fill.warning { background: var(--yellow); }
+  .profit-fill.danger { background: var(--red); }
+
+  /* ASSIGN TAG */
+  .assign-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .assign-tag { background: var(--blue-light); color: var(--blue); border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; }
+
+  /* EMPTY STATE */
+  .empty { padding: 48px 20px; text-align: center; color: var(--gray-400); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* MONTH PICKER */
+  .month-row { display: flex; align-items: center; gap: 10px; }
+  .month-row input[type=month] { border: 1px solid var(--gray-200); border-radius: 7px; padding: 7px 12px; font-size: 13px; color: var(--gray-800); }
+
+  /* WORK LOG */
+  .log-grid { display: grid; gap: 12px; padding: 16px; }
+  .log-card { border: 1px solid var(--gray-200); border-radius: 8px; padding: 14px; }
+  .log-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .log-building-name { font-weight: 600; font-size: 14px; color: var(--gray-900); }
+  .log-rows { display: flex; flex-direction: column; gap: 6px; }
+  .log-row { display: grid; grid-template-columns: 120px 1fr 90px 90px auto; gap: 8px; align-items: center; font-size: 12px; }
+  .log-row-header { font-weight: 600; color: var(--gray-400); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  /* SUMMARY TABLE */
+  .summary-positive { color: var(--green); font-weight: 600; }
+  .summary-negative { color: var(--red); font-weight: 600; }
+  /* ===== 수행방식 / 직수행 ===== */
+  .exec-badge { display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap; }
+  .exec-직수행 { background:#EDE9FE;color:#6D28D9; }
+  .exec-업체 { background:#E0F2FE;color:#0369A1; }
+  .exec-인건비 { background:#FEF3C7;color:#B45309; }
+  .exec-none { background:var(--gray-100);color:var(--gray-400); }
+  .th-sub { font-size:10px;font-weight:500;color:var(--gray-400);margin-top:2px; }
+  .dc-input { width:130px;text-align:right;font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--gray-200);border-radius:7px;font-variant-numeric:tabular-nums; }
+  .dc-input:focus { outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light); }
+  .dc-input.saved { border-color:#16A34A; }
+  .dc-input.empty { background:#FFFBEB;border-color:#FCD34D; }
+  body.role-sales .staff-only { display:none !important; }
+  /* ===== 로그인 ===== */
+  #loginScreen { position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#EFF6FF,#F8FAFC);display:flex;align-items:center;justify-content:center;padding:16px; }
+  .login-card { background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(15,23,42,.12);padding:32px 28px;width:380px;max-width:100%; }
+  .login-logo { font-size:17px;font-weight:700;margin-bottom:22px;text-align:center; }
+  .login-logo span { color:var(--blue); }
+  .login-msg { color:var(--red);font-size:13px;margin-top:12px;min-height:18px;text-align:center; }
+  .login-hint { color:var(--gray-400);font-size:12px;text-align:center;margin-top:6px; }
+  /* ===== 접고 펼치는 섹션 ===== */
+  .fold-head { cursor:pointer;user-select:none; }
+  .fold-head:hover { background:var(--gray-50); }
+  .fold-summary { display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--gray-500); }
+  .fold-summary b { color:var(--gray-800);font-weight:600; }
+  .fold-btn { font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-light);border-radius:6px;padding:4px 10px;white-space:nowrap; }
+  .fold-body { max-height:480px;overflow:auto; }
+  .fold-body thead th { position:sticky;top:0;z-index:2;background:#fff;box-shadow:0 1px 0 var(--gray-200); }
+  .fold.collapsed .fold-body { display:none; }
+  /* ===== 영업이익 탭 ===== */
+  .pf-bar { background:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px; }
+  .pf-bar label.lbl { font-size:13px;font-weight:600;color:var(--gray-600); }
+  .pf-bar select, .pf-bar input[type=month], .pf-bar input[type=search] { font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--gray-200);border-radius:8px;background:#fff; }
+  .pf-bar input[type=search] { width:180px; }
+  .pf-chk { display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray-600);cursor:pointer; }
+  .pf-table th.sortable { cursor:pointer;user-select:none;white-space:nowrap; }
+  .pf-table th.sortable:hover { color:var(--blue); }
+  .pf-table td.num, .pf-table th.num { text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap; }
+  .pf-table tbody tr { cursor:pointer; }
+  .pf-table tbody tr:hover { background:var(--gray-50); }
+  .pf-table tfoot td { font-weight:700;border-top:2px solid var(--gray-200);background:var(--gray-50); }
+  .pf-margin { display:flex;align-items:center;justify-content:flex-end;gap:8px; }
+  .pf-margin-track { width:60px;height:6px;border-radius:3px;background:var(--gray-100);overflow:hidden; }
+  .pf-margin-fill { height:100%;border-radius:3px; }
+  .pf-missing { color:var(--gray-400);font-size:12px; }
+  .pf-vendor { font-size:11px;color:var(--gray-400);margin-top:2px; }
+  .pf-scroll { overflow-x:auto; }
+
+  /* TABS CONTENT */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--gray-900); color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* MULTI SELECT */
+  .multi-select-box { border: 1px solid var(--gray-200); border-radius: 7px; max-height: 160px; overflow-y: auto; }
+  .multi-select-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
+  .multi-select-item:hover { background: var(--gray-50); }
+  .multi-select-item input[type=checkbox] { accent-color: var(--blue); }
+
+  /* WORKER CARDS */
+  .worker-card { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px; cursor:pointer; transition:all 0.18s; border:2px solid transparent; position:relative; }
+  .worker-card:hover { border-color:var(--blue-mid); box-shadow:var(--shadow-md); transform:translateY(-1px); }
+  .worker-card.selected { border-color:var(--blue); }
+  .worker-card-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .worker-avatar { width:42px; height:42px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; color:#fff; flex-shrink:0; }
+  .worker-avatar.green { background:var(--green); }
+  .worker-card-name { font-weight:700; font-size:15px; color:var(--gray-900); }
+  .worker-card-meta { font-size:12px; color:var(--gray-400); margin-top:2px; }
+  .worker-card-buildings { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+  .worker-card-building-tag { background:var(--gray-100); color:var(--gray-600); border-radius:5px; padding:3px 8px; font-size:11px; display:flex; align-items:center; gap:4px; }
+  .worker-card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--gray-100); }
+  .map-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; background:var(--blue-light); color:var(--blue); border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:none; transition:background 0.15s; }
+  .map-btn:hover { background:var(--blue-mid); }
+  .worker-filter-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+
+  @media (max-width: 768px) {
+    .main { padding: 14px; }
+    .cards-row { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .log-row { grid-template-columns: 1fr 1fr; }
   }
 
-  header {
-    background: linear-gradient(120deg, #1a56b0, #3B8CE4);
-    color: #fff;
-    padding: 20px 28px;
-    box-shadow: 0 2px 16px rgba(31,111,201,.3);
-  }
-  .hinner {
-    max-width: 960px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .logo-circle {
-    width: 44px; height: 44px;
-    background: #fff;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    flex-shrink: 0;
-  }
-  .header-text h1 { font-size: 18px; font-weight: 900; letter-spacing: -.3px; }
-  .header-text p { font-size: 12px; opacity: .85; margin-top: 2px; }
+  /* BUILDING DETAIL ROW */
+  .building-detail-row { background: var(--gray-50) !important; }
+  .building-detail-row td { padding: 0 !important; }
+  .building-detail-box { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; font-size: 13px; border-top: 2px solid var(--blue-mid); }
+  .building-detail-item label { display: block; font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .building-detail-item .val { color: var(--gray-800); line-height: 1.6; white-space: pre-wrap; }
+  .building-row-clickable { cursor: pointer; }
+  .building-row-clickable:hover td { background: var(--blue-light) !important; }
 
-  main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 24px;
-  }
+  /* CLEANING DAYS PICKER */
+  .day-picker { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .day-btn { width:36px; height:36px; border-radius:50%; border:2px solid var(--gray-200); background:#fff; font-size:12px; font-weight:700; cursor:pointer; color:var(--gray-400); transition:all 0.15s; display:flex; align-items:center; justify-content:center; }
+  .day-btn:hover { border-color:var(--blue); color:var(--blue); }
+  .day-btn.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .day-btn.sat { }
+  .day-btn.sat.on { background:#7C3AED; border-color:#7C3AED; }
+  .day-btn.sun.on { background:#DC2626; border-color:#DC2626; }
+  .day-chips { display:flex; gap:4px; flex-wrap:wrap; }
+  .day-chip { padding:2px 7px; border-radius:10px; font-size:11px; font-weight:700; }
+  .day-chip-mon, .day-chip-tue, .day-chip-wed, .day-chip-thu, .day-chip-fri { background:var(--blue-light); color:var(--blue); }
+  .day-chip-sat { background:#EDE9FE; color:#7C3AED; }
+  .day-chip-sun { background:var(--red-light); color:var(--red); }
 
-  .greeting {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .greeting h2 {
-    font-size: 26px;
-    font-weight: 900;
-    color: var(--ink);
-    letter-spacing: -.5px;
-    margin-bottom: 8px;
-  }
-  .greeting p { font-size: 15px; color: var(--mut); }
-
-  .cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
-    width: 100%;
-    max-width: 380px;
-  }
-
-  .dash-card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 32px 28px;
-    box-shadow: 0 4px 24px rgba(20,40,80,.08);
-    border: 2px solid transparent;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-  }
-  .dash-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: var(--accent);
-    border-radius: 20px 20px 0 0;
-  }
-  .dash-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 36px rgba(20,40,80,.14);
-    border-color: var(--accent);
-  }
-
-  .card-icon {
-    width: 56px; height: 56px;
-    border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px;
-    background: var(--icon-bg);
-  }
-  .card-name { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: -.3px; }
-  .card-desc { font-size: 13px; color: var(--mut); line-height: 1.6; flex: 1; }
-  .card-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    color: #fff;
-    background: var(--accent);
-    align-self: flex-start;
-    transition: filter 0.15s;
-    text-decoration: none;
-  }
-  .card-go:hover { filter: brightness(1.1); }
-
-  .card-doongji { --accent: #16A34A; --icon-bg: #DCFCE7; }
-
-  footer {
-    text-align: center;
-    padding: 20px;
-    font-size: 12px;
-    color: var(--mut);
-    border-top: 1px solid var(--line);
-  }
-
-  @media (max-width: 640px) {
-    .greeting h2 { font-size: 22px; }
-    .dash-card { padding: 24px 20px; }
-  }
+  /* LEAFLET OVERRIDES */
+  .leaflet-container { font-family: inherit; border-radius: var(--radius); }
+  .map-marker-label { background:#fff; border:2px solid var(--blue); border-radius:8px; padding:3px 8px; font-size:11px; font-weight:700; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,0.18); }
+  .map-marker-unassigned { border-color: #F59E0B; }
+  .leaflet-popup-content-wrapper { border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.15); }
+  .leaflet-popup-content { margin:12px 14px; font-size:13px; }
+  .popup-name { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .popup-meta { color:var(--gray-500); font-size:12px; line-height:1.5; }
+  .popup-badge { display:inline-block; padding:2px 7px; border-radius:10px; font-size:10px; font-weight:600; margin-top:4px; }
 </style>
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=ee1f4030a4720b67a4498a9d87ee6064&libraries=services"></script>
 </head>
 <body>
 
-<header>
-  <div class="hinner">
-    <div class="logo-circle">🏢</div>
-    <div class="header-text">
-      <h1>둥지 운영 플랫폼</h1>
-      <p>업무 대시보드</p>
+<!-- LOGIN -->
+<div id="loginScreen" style="display:none;">
+  <div class="login-card">
+    <div class="login-logo">🏢 <span>둥지</span> 청소운영 대시보드</div>
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <label class="form-label">이메일</label>
+      <input class="form-input" id="loginEmail" type="email" autocomplete="username" placeholder="name@company.com">
+      <label class="form-label" style="margin-top:12px;">비밀번호</label>
+      <input class="form-input" id="loginPw" type="password" autocomplete="current-password">
+      <button class="btn btn-primary" id="loginBtn" type="submit" style="width:100%;justify-content:center;margin-top:18px;padding:11px;">로그인</button>
+      <div id="loginMsg" class="login-msg"></div>
+      <div class="login-hint">계정이 없으면 관리자에게 요청해주세요.</div>
+    </form>
+    <div id="loginPending" style="display:none;text-align:center;">
+      <div style="font-size:36px;margin-bottom:8px;">⏳</div>
+      <div style="font-weight:700;margin-bottom:6px;">권한 승인 대기 중이에요</div>
+      <div style="font-size:13px;color:var(--gray-500);line-height:1.6;"><span id="pendingEmail"></span> 계정으로 로그인했어요.<br>관리자가 권한(미화팀/영업팀)을 지정하면 볼 수 있어요.</div>
+      <button class="btn btn-ghost" style="margin-top:18px;" onclick="logout()">다른 계정으로 로그인</button>
     </div>
   </div>
-</header>
+</div>
 
-<main>
-  <div class="greeting">
-    <h2>어떤 업무를 할까요?</h2>
-    <p>아래 대시보드로 이동해주세요</p>
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    🏢 <span>둥지</span> 청소운영 대시보드
   </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div style="display:flex;align-items:center;gap:7px;background:var(--gray-100);border-radius:20px;padding:5px 12px;">
+      <div class="db-dot" id="dbDot" style="flex-shrink:0;"></div>
+      <span id="dbStatusText" style="font-size:12px;color:var(--gray-600);font-weight:500;">연결 중...</span>
+      <span id="dbSyncTime" style="font-size:11px;color:var(--gray-400);"></span>
+    </div>
+    <div id="userChip" style="display:none;align-items:center;gap:8px;">
+      <span style="font-size:13px;font-weight:600;" id="userName"></span>
+      <span class="badge badge-blue" id="userRole"></span>
+      <button class="btn btn-ghost btn-sm admin-only" onclick="openRoleModal()">👥 권한 관리</button>
+      <button class="btn btn-ghost btn-sm" onclick="openPwModal()">비밀번호</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+</div>
 
-  <div class="cards">
 
-    <a class="dash-card card-doongji" href="./doongji/">
-      <div class="card-icon">🏢</div>
-      <div>
-        <div class="card-name">둥지 건물</div>
-        <div class="card-desc">건물별 청소 운영 · 담당자 배정 · 근무기록 · 급여정산 · 건물 지도</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-tab active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 대시보드</div>
+  <div class="nav-tab" data-tab="workers" onclick="switchTab('workers', this)">👤 담당자</div>
+  <div class="nav-tab" data-tab="buildings" onclick="switchTab('buildings', this)">🏢 건물</div>
+  <!-- 근무기록 탭: 월급제라 사용 안 함 (다시 쓰려면 아래 줄 주석 해제) -->
+  <!-- <div class="nav-tab" data-tab="logs" onclick="switchTab('logs', this)">📋 근무기록</div> -->
+  <div class="nav-tab" data-tab="settlement" onclick="switchTab('settlement', this)">💰 급여정산</div>
+  <div class="nav-tab" data-tab="profit" onclick="switchTab('profit', this)">📈 영업이익</div>
+  <div class="nav-tab" data-tab="direct" onclick="switchTab('direct', this)">🧽 직수행 현황</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ============ DASHBOARD TAB ============ -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="month-row" style="margin-bottom:18px;">
+      <span style="font-size:13px;font-weight:600;color:var(--gray-600);">기준 월</span>
+      <input type="month" id="dashMonth" onchange="renderDashboard()">
+    </div>
+
+    <div class="cards-row" id="dashCards">
+      <div class="card"><div class="card-label">관리 건물</div><div class="card-value blue" id="dc-buildings">-</div></div>
+      <div class="card"><div class="card-label">소속 담당자</div><div class="card-value" id="dc-workers">-</div></div>
+      <div class="card"><div class="card-label">이번달 청구액</div><div class="card-value green" id="dc-revenue">-</div></div>
+      <div class="card staff-only"><div class="card-label">이번달 인건비</div><div class="card-value red" id="dc-cost">-</div></div>
+      <div class="card staff-only"><div class="card-label">이번달 이윤</div><div class="card-value" id="dc-profit">-</div><div class="card-sub" id="dc-margin">-</div></div>
+    </div>
+
+    <!-- 건물별 이윤 현황 -->
+    <div class="section fold collapsed staff-only" id="foldDashBuilding">
+      <div class="section-header fold-head" onclick="toggleFold('foldDashBuilding')">
+        <div class="section-title">건물별 수익 현황</div>
+        <div class="fold-summary"><span id="dashBuildingSummary"></span><span class="fold-btn">펼치기 ▼</span></div>
       </div>
-      <span class="card-go">
-        바로가기 →
-      </span>
-    </a>
+      <div class="section-body fold-body">
+        <table>
+          <thead>
+            <tr>
+              <th>지점</th>
+              <th>건물명</th>
+              <th>담당자</th>
+              <th>청구금액(월)</th>
+              <th>투입인건비</th>
+              <th>이윤</th>
+              <th>마진율</th>
+            </tr>
+          </thead>
+          <tbody id="dashBuildingTable">
+            <tr><td colspan="6" class="empty">데이터 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
+    <!-- 건물 지도 -->
+    <div class="section" style="margin-bottom:20px;">
+      <div class="section-header">
+        <div class="section-title">🗺️ 건물 위치 현황</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gray-500);"><span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block;"></span>배정 완료</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gray-500);"><span style="width:10px;height:10px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>미배정</span>
+          <button class="btn btn-ghost btn-sm" id="dashMapResetBtn" onclick="resetDashMap()" style="display:none;">전체 보기</button>
+        </div>
+      </div>
+      <div id="dashMap" style="height:420px;border-radius:0 0 var(--radius) var(--radius);z-index:1;"></div>
+    </div>
+
+    <!-- 담당자별 현황 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">담당자별 현황</div>
+        <div style="font-size:12px;color:var(--gray-400);">클릭하면 지도에서 해당 건물만 보기</div>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th>담당자</th>
+              <th>유형</th>
+              <th>담당 건물</th>
+              <th class="staff-only">이번달 급여</th>
+              <th>근무일수</th>
+              <th>총 근무시간</th>
+            </tr>
+          </thead>
+          <tbody id="dashWorkerTable">
+            <tr><td colspan="6" class="empty">데이터 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 미배정 건물 -->
+    <div class="section fold collapsed" id="unassignedSection" style="margin-top:16px;display:none;">
+      <div class="section-header fold-head" style="background:var(--yellow-light);" onclick="toggleFold('unassignedSection')">
+        <div class="section-title" style="color:var(--yellow);">⚠️ 미배정 건물</div>
+        <div class="fold-summary"><span style="color:var(--yellow);font-weight:600;" id="unassignedCount">0개</span><span class="fold-btn">펼치기 ▼</span></div>
+      </div>
+      <div class="section-body fold-body">
+        <table>
+          <thead>
+            <tr><th>지점</th><th>건물명</th><th>주소</th><th>계약금액</th><th>메모</th></tr>
+          </thead>
+          <tbody id="unassignedTable"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
-</main>
 
-<footer>
-  둥지 운영 플랫폼 · 둥지 건물
-</footer>
+  <!-- ============ WORKERS TAB ============ -->
+  <div class="tab-content" id="tab-workers">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm worker-filter-btn active" onclick="filterWorkers('all',this)">전체</button>
+        <button class="btn btn-ghost btn-sm worker-filter-btn" onclick="filterWorkers('강남',this)">강남지점</button>
+        <button class="btn btn-ghost btn-sm worker-filter-btn" onclick="filterWorkers('강서',this)">강서지점</button>
+      </div>
+      <button class="btn btn-primary btn-sm staff-only" onclick="openWorkerModal()">+ 담당자 추가</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;" id="workerLayout">
+      <!-- worker cards + map panel side by side -->
+      <div id="workerCardsWrap" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;">
+        <div id="workerTable">
+          <div class="empty"><div class="empty-icon">👤</div><p>담당자를 추가해주세요</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP PANEL (slides in) -->
+    <div id="workerMapPanel" style="display:none;position:fixed;top:0;right:0;width:100%;max-width:500px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,0.15);z-index:300;flex-direction:column;">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-weight:700;font-size:15px;" id="mapPanelName">담당자</div>
+          <div style="font-size:12px;color:var(--gray-400);margin-top:2px;" id="mapPanelSub">담당 건물</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeMapPanel()">✕ 닫기</button>
+      </div>
+      <div id="mapBuildingList" style="padding:10px 14px;border-bottom:1px solid var(--gray-100);max-height:200px;overflow-y:auto;"></div>
+      <div id="workerKakaoMap" style="flex:1;min-height:0;z-index:1;"></div>
+    </div>
+    <div id="mapPanelOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:299;" onclick="closeMapPanel()"></div>
+  </div>
+
+  <!-- ============ BUILDINGS TAB ============ -->
+  <div class="tab-content" id="tab-buildings">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">건물 관리 <span id="bCount" style="font-size:12px;font-weight:500;color:var(--gray-400);margin-left:6px;"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div style="position:relative;">
+            <input type="search" id="bSearch" placeholder="🔍 건물명·주소·업체 검색" autocomplete="off"
+              style="font-family:inherit;font-size:13px;padding:7px 12px;width:240px;border:1px solid var(--gray-200);border-radius:8px;outline:none;">
+          </div>
+          <select id="bBranchFilter" onchange="renderBuildingTable()" style="font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--gray-200);border-radius:8px;background:#fff;">
+            <option value="all">전체 지점</option>
+            <option value="강남">강남</option>
+            <option value="강서">강서</option>
+          </select>
+          <select id="bExecFilter" onchange="renderBuildingTable()" style="font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--gray-200);border-radius:8px;background:#fff;">
+            <option value="all">전체 수행방식</option>
+            <option value="직수행">직수행</option>
+            <option value="업체">업체 위탁</option>
+            <option value="인건비">인건비 투입</option>
+            <option value="none">미지정</option>
+          </select>
+          <button class="btn btn-ghost btn-sm staff-only" id="importBtn" onclick="importBuildingsFromExcel()">📥 엑셀 건물 일괄 등록</button>
+          <button class="btn btn-primary btn-sm" onclick="openBuildingModal()">+ 건물 추가</button>
+        </div>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th>지점</th>
+              <th>건물명</th>
+              <th>주소</th>
+              <th>지역</th>
+              <th>수행방식</th>
+              <th>계약금액(월)</th>
+              <th>직수행 견적</th>
+              <th>담당자</th>
+              <th>청소 요일</th>
+              <th>메모</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="buildingTable">
+            <tr><td colspan="7"><div class="empty"><div class="empty-icon">🏢</div><p>건물을 추가해주세요</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOGS TAB ============ -->
+  <div class="tab-content" id="tab-logs">
+    <div class="section-header" style="background:#fff;border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div class="month-row">
+        <span style="font-size:13px;font-weight:600;color:var(--gray-600);">기준 월</span>
+        <input type="month" id="logMonth" onchange="renderLogs()">
+      </div>
+      <button class="btn btn-primary btn-sm staff-only" onclick="openLogModal()">+ 근무기록 추가</button>
+    </div>
+    <div id="logList">
+      <div class="empty"><div class="empty-icon">📋</div><p>근무기록이 없습니다</p></div>
+    </div>
+  </div>
+
+  <!-- ============ SETTLEMENT TAB ============ -->
+  <div class="tab-content" id="tab-settlement">
+    <div class="section-header" style="background:#fff;border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div class="month-row">
+        <span style="font-size:13px;font-weight:600;color:var(--gray-600);">정산 월</span>
+        <input type="month" id="settleMonth" onchange="renderSettlement()">
+      </div>
+      <button class="btn btn-green btn-sm" onclick="exportSettlement()">📥 엑셀 내보내기</button>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><div class="section-title">담당자별 급여 정산</div></div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th>담당자</th>
+              <th>유형</th>
+              <th>근무일수</th>
+              <th>총 근무시간</th>
+              <th>기본급/시급</th>
+              <th>계산 급여</th>
+              <th>4대보험(예상)</th>
+              <th>실수령액</th>
+            </tr>
+          </thead>
+          <tbody id="settleTable">
+            <tr><td colspan="8" class="empty">데이터 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top:16px;">
+      <div class="section-header"><div class="section-title">건물별 수익 정산</div></div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th>건물명</th>
+              <th>청구금액</th>
+              <th>인건비</th>
+              <th>기타비용</th>
+              <th>이윤</th>
+              <th>마진율</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="settleBuildingTable">
+            <tr><td colspan="7" class="empty">데이터 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DIRECT TAB (미화팀·관리자 전용) ============ -->
+  <div class="tab-content" id="tab-direct">
+    <div class="pf-bar">
+      <label class="lbl">기준 월</label>
+      <input type="month" id="dcMonth" onchange="renderDirect(true)">
+      <select id="dcBranch" onchange="renderDirect(true)">
+        <option value="all">전체 지점</option>
+        <option value="강남">강남지점</option>
+        <option value="강서">강서지점</option>
+      </select>
+      <div style="flex:1;"></div>
+      <span style="font-size:12px;color:var(--gray-400);">실제 수행비 칸에 금액을 넣고 Enter 또는 칸을 벗어나면 저장돼요</span>
+    </div>
+    <div class="cards-row" id="dcCards"></div>
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">직수행 건물별 영업이익</div>
+        <div style="font-size:12px;color:var(--gray-400);">건물 탭에서 수행방식을 '직수행'으로 지정한 건물만 나와요</div>
+      </div>
+      <div class="section-body pf-scroll">
+        <table class="pf-table">
+          <thead>
+            <tr>
+              <th>지점</th>
+              <th>건물명</th>
+              <th class="num">① 월 매출</th>
+              <th class="num">② 직수행 견적</th>
+              <th class="num">③ 실제 수행비</th>
+              <th class="num" title="① − ②">영업팀 이익<div class="th-sub">① − ②</div></th>
+              <th class="num" title="견적 10% + (견적 70% − 실제 수행비)">미화팀 이익<div class="th-sub">견적 10% + 절감액</div></th>
+              <th class="num" title="견적 × 20%">회사 이윤<div class="th-sub">견적 × 20%</div></th>
+              <th class="num" title="① − ③">회사 전체 이익<div class="th-sub">① − ③</div></th>
+              <th class="num">전체 이익률</th>
+            </tr>
+          </thead>
+          <tbody id="dcTable"></tbody>
+          <tfoot id="dcFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--gray-400);margin-top:10px;line-height:1.7;">
+      · 직수행 견적 = 실제 수행비 기준 70% + 미화팀 10% + 회사 이윤 20%<br>
+      · 영업팀 이익 = 월 매출 − 직수행 견적 (영업이익 탭과 같은 금액) · 회사 이윤 = 견적 × 20% (고정)<br>
+      · 미화팀 이익 = 견적 10% + 절감액(견적 70% − 실제 수행비) — 70%보다 적게 쓰면 미화팀 이익이 늘고, 많이 쓰면 줄어요<br>
+      · 회사 전체 이익 = 월 매출 − 실제 수행비 = 영업팀 이익 + 미화팀 이익 + 회사 이윤 · 미화팀 이익·회사 전체 이익 합계는 실제 수행비를 입력한 건물만 계산해요
+    </div>
+  </div>
+
+  <!-- ============ PROFIT TAB ============ -->
+  <!-- 영업 기준 영업이익: 건물주 청구 − (외주 수행비 또는 둥지 견적비). 실제 수행비·둥지 인건비는 직수행 현황(미화팀) 탭에서 -->
+  <div class="tab-content" id="tab-profit">
+    <div class="pf-bar">
+      <select id="pfBranch" onchange="renderProfit()">
+        <option value="all">전체 지점</option>
+        <option value="강남">강남지점</option>
+        <option value="강서">강서지점</option>
+      </select>
+      <select id="pfExec" onchange="renderProfit()">
+        <option value="all">전체 수행방식</option>
+        <option value="직수행">직수행</option>
+        <option value="업체">업체 위탁</option>
+        <option value="인건비">인건비 투입</option>
+        <option value="none">미지정</option>
+      </select>
+      <input type="search" id="pfSearch" placeholder="건물명·업체 검색">
+      <label class="pf-chk"><input type="checkbox" id="pfHideZero" checked onchange="renderProfit()"> 청구 0원 건물 제외</label>
+      <div style="flex:1;"></div>
+      <button class="btn btn-green btn-sm" onclick="exportProfitCsv()">📥 CSV 내보내기</button>
+    </div>
+
+    <div class="cards-row" id="pfCards"></div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">건물별 영업이익 (월)</div>
+        <div style="font-size:12px;color:var(--gray-400);">행을 누르면 청구·외주 수행비를 수정할 수 있어요</div>
+      </div>
+      <div class="section-body pf-scroll">
+        <table class="pf-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-k="branch">지점</th>
+              <th class="sortable" data-k="name">건물명 / 업체</th>
+              <th class="sortable" data-k="exec">수행방식</th>
+              <th class="sortable num" data-k="revenue">건물주 청구</th>
+              <th class="sortable num" data-k="vendor">외주 수행비</th>
+              <th class="sortable num" data-k="quote">둥지 견적비</th>
+              <th class="sortable num" data-k="profit">영업이익</th>
+              <th class="sortable num" data-k="margin">이익률</th>
+            </tr>
+          </thead>
+          <tbody id="pfTable"></tbody>
+          <tfoot id="pfFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--gray-400);margin-top:10px;line-height:1.7;">
+      · 영업이익 = 건물주 청구 − 수행원가 · 수행원가는 외주 건물은 <b>외주 수행비</b>, 직수행 건물은 <b>둥지 견적비</b>(미화팀 견적)<br>
+      · 이익률 30% 이상 양호 / 10% 이상 주의 / 그 미만 위험 · 둥지 견적비는 미화팀이 입력해요
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: WORKER -->
+<!-- 권한 관리 -->
+<div class="modal-overlay" id="roleModal" style="display:none;">
+  <div class="modal" style="width:640px;">
+    <h2>👥 권한 관리</h2>
+    <div style="font-size:12px;color:var(--gray-500);line-height:1.7;margin:6px 0 14px;">
+      · <b>관리자</b>·<b>미화팀</b>: 모든 탭과 금액, 수정 가능<br>
+      · <b>영업팀</b>: 건물 등록·청구/외주 수행비 수정, 영업이익(청구 − 외주 수행비·둥지 견적비) 보기 · 둥지 인건비·실제 수행비는 못 봐요<br>
+      · <b>승인 대기</b>: 아무것도 못 봐요<br>
+      · 새 직원 계정은 Supabase → Authentication → Users → <b>Add user</b>에서 만든 뒤, 여기서 권한을 지정해주세요.
+    </div>
+    <table>
+      <thead><tr><th>이메일</th><th>이름</th><th>권한</th><th></th></tr></thead>
+      <tbody id="roleTable"></tbody>
+    </table>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('roleModal')">닫기</button></div>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 -->
+<div class="modal-overlay" id="pwModal" style="display:none;">
+  <div class="modal" style="width:380px;">
+    <h2>비밀번호 변경</h2>
+    <div class="form-group"><label class="form-label">새 비밀번호 (8자 이상)</label><input class="form-input" id="pwNew" type="password" autocomplete="new-password"></div>
+    <div class="form-group"><label class="form-label">새 비밀번호 확인</label><input class="form-input" id="pwNew2" type="password" autocomplete="new-password"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('pwModal')">취소</button><button class="btn btn-primary" onclick="savePassword()">변경</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="workerModal" style="display:none;">
+  <div class="modal">
+    <h2 id="workerModalTitle">담당자 추가</h2>
+    <input type="hidden" id="workerEditId">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">이름 *</label>
+        <input class="form-input" id="wName" placeholder="홍길동">
+      </div>
+      <div class="form-group">
+        <label class="form-label">연락처</label>
+        <input class="form-input" id="wPhone" placeholder="010-0000-0000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">급여 유형 *</label>
+        <select class="form-select" id="wType" onchange="toggleWageField()">
+          <option value="monthly">월급제</option>
+          <option value="hourly">시급제</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="wWageLabel">월급 (원)</label>
+        <input class="form-input" id="wWage" type="number" placeholder="2000000">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">지역</label>
+        <select class="form-select" id="wRegion">
+          <option value="서울">서울</option>
+          <option value="경기">경기</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">지점</label>
+        <select class="form-select" id="wBranch">
+          <option value="강남지점">강남지점</option>
+          <option value="강서지점">강서지점</option>
+          <option value="본사">본사</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모</label>
+      <input class="form-input" id="wMemo" placeholder="특이사항">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('workerModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveWorker()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BUILDING -->
+<div class="modal-overlay" id="buildingModal" style="display:none;">
+  <div class="modal">
+    <h2 id="buildingModalTitle">건물 추가</h2>
+    <input type="hidden" id="buildingEditId">
+    <div class="form-group">
+      <label class="form-label">건물명 *</label>
+      <input class="form-input" id="bName" placeholder="○○빌딩">
+    </div>
+    <div class="form-group">
+      <label class="form-label">주소 *</label>
+      <div style="display:flex;gap:8px;">
+        <input class="form-input" id="bAddrQuery"
+          placeholder="도로명 또는 건물명 검색 (예: 어울마당로 44)"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();addrSearch();}"
+          style="flex:1;">
+        <button type="button" class="btn btn-primary" onclick="addrSearch()" style="white-space:nowrap;flex-shrink:0;">검색</button>
+      </div>
+      <!-- 검색 결과: 드롭다운 아닌 고정 리스트 -->
+      <div id="addrResults" style="display:none;margin-top:6px;border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;max-height:200px;overflow-y:auto;"></div>
+      <div id="addrSelected" style="display:none;margin-top:6px;padding:8px 12px;background:var(--blue-light);border-radius:6px;font-size:13px;color:var(--blue);font-weight:500;"></div>
+      <input type="hidden" id="bAddress">
+      <input class="form-input" id="bAddressDetail" placeholder="상세주소 (동·호수·층 등)" style="margin-top:6px;">
+      <div class="form-hint">검색 후 결과를 선택하면 지도에 정확히 표시됩니다</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">월 계약금액 (원) *</label>
+        <input class="form-input" id="bContract" type="number" placeholder="1500000">
+        <div class="form-hint">임대인에게 청구하는 고정 금액</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">외주 수행비 (월, 원)</label>
+        <input class="form-input" id="bVendorCost" type="number" placeholder="용역업체·인건비 지급액">
+        <div class="form-hint">외주 건물의 월 수행원가 (영업이익 계산용)</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">수행 방식</label>
+        <select class="form-select" id="bExec" onchange="toggleQuoteField()">
+          <option value="">미지정</option>
+          <option value="직수행">직수행 (둥지 미화팀이 직접)</option>
+          <option value="업체">업체 위탁</option>
+          <option value="인건비">인건비 투입</option>
+        </select>
+      </div>
+      <div class="form-group" id="bQuoteGroup">
+        <label class="form-label">직수행 견적 (월, 원)</label>
+        <input class="form-input" id="bQuote" type="number" placeholder="미화팀 견적 금액">
+        <div class="form-hint" id="bQuoteHint">영업이익 계산에 쓰여요 (미화팀이 입력)</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">청소 유형</label>
+        <select class="form-select" id="bType">
+          <option value="일상청소">일상청소</option>
+          <option value="인하우스">인하우스 직접운영</option>
+          <option value="외주">외주업체</option>
+          <option value="혼합">혼합</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">담당자 배정 (복수 선택 가능)</label>
+      <div class="multi-select-box" id="bWorkerSelect"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">지점</label>
+        <select class="form-select" id="bBranch">
+          <option value="강남">강남지점</option>
+          <option value="강서">강서지점</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">지역 (구)</label>
+        <input class="form-input" id="bRegion" placeholder="주소 검색 시 자동 입력" readonly style="background:var(--gray-50);">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">청소 요일</label>
+      <div class="day-picker" id="bDayPicker">
+        <button type="button" class="day-btn" data-day="mon" onclick="toggleDay(this)">월</button>
+        <button type="button" class="day-btn" data-day="tue" onclick="toggleDay(this)">화</button>
+        <button type="button" class="day-btn" data-day="wed" onclick="toggleDay(this)">수</button>
+        <button type="button" class="day-btn" data-day="thu" onclick="toggleDay(this)">목</button>
+        <button type="button" class="day-btn" data-day="fri" onclick="toggleDay(this)">금</button>
+        <button type="button" class="day-btn sat" data-day="sat" onclick="toggleDay(this)">토</button>
+        <button type="button" class="day-btn sun" data-day="sun" onclick="toggleDay(this)">일</button>
+      </div>
+      <div class="form-hint">해당 요일 버튼을 클릭해서 선택하세요</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모</label>
+      <textarea class="form-input form-textarea" id="bMemo" placeholder="특이사항 등 (엔터로 줄바꿈 가능)" rows="4" style="resize:vertical;min-height:90px;line-height:1.6;"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="hideAddrResults();closeModal('buildingModal')">취소</button>
+      <button class="btn btn-primary" onclick="hideAddrResults();saveBuilding()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LOG -->
+<div class="modal-overlay" id="logModal" style="display:none;">
+  <div class="modal">
+    <h2 id="logModalTitle">근무기록 추가</h2>
+    <input type="hidden" id="logEditId">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">날짜 *</label>
+        <input class="form-input" id="lDate" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">담당자 *</label>
+        <select class="form-select" id="lWorker" onchange="filterLogBuildings()">
+          <option value="">선택</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">건물 *</label>
+      <select class="form-select" id="lBuilding">
+        <option value="">담당자 먼저 선택</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">시작 시간</label>
+        <input class="form-input" id="lStart" type="time" value="09:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">종료 시간</label>
+        <input class="form-input" id="lEnd" type="time" value="18:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">휴게시간 (분)</label>
+        <input class="form-input" id="lBreak" type="number" value="60" placeholder="60">
+      </div>
+      <div class="form-group">
+        <label class="form-label">추가비용 (원)</label>
+        <input class="form-input" id="lExtra" type="number" value="0" placeholder="0">
+        <div class="form-hint">재료비, 장비비 등</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모</label>
+      <input class="form-input" id="lMemo" placeholder="작업 내용 등">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('logModal')">취소</button>
+      <button class="btn btn-primary" onclick="saveLog()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA STORE ====================
+let DB = {
+  workers: [],
+  buildings: [],
+  logs: [],
+  directCosts: []
+};
+
+// ==================== SUPABASE CONFIG ====================
+const SB_URL = 'https://wzoueltggehrtkiyuzcs.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6b3VlbHRnZ2VocnRraXl1emNzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MDI3NDAsImV4cCI6MjA5NzA3ODc0MH0.agVBVC08qtWx9i6FNjJ2YGLHMD5UilbchyA-MG8s1Uw';
+// ==================== 로그인 세션 ====================
+// 모든 데이터 요청은 로그인한 사용자의 토큰으로 보내고, 무엇을 볼 수 있는지는 DB 권한(RLS)이 결정
+let SESSION = null;   // { access_token, refresh_token, expires_at, user }
+let ME = null;        // profiles 행: { id, email, name, role }
+const ROLE_LABEL = { admin: '관리자', cleaning: '미화팀', sales: '영업팀', pending: '승인 대기' };
+const isFull = () => ME && (ME.role === 'admin' || ME.role === 'cleaning');
+const isAdmin = () => ME && ME.role === 'admin';
+
+const SB_HEAD = () => ({'apikey': SB_KEY, 'Authorization': 'Bearer ' + (SESSION ? SESSION.access_token : SB_KEY), 'Content-Type': 'application/json', 'Prefer': 'return=representation'});
+
+function setSession(d) {
+  SESSION = { access_token: d.access_token, refresh_token: d.refresh_token,
+    expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: d.user || (SESSION && SESSION.user) };
+  try { localStorage.setItem('dj_session', JSON.stringify(SESSION)); } catch (e) {}
+}
+function clearSession() {
+  SESSION = null; ME = null;
+  try { localStorage.removeItem('dj_session'); } catch (e) {}
+}
+let _refreshing = null;
+async function refreshSession() {
+  if (!SESSION) throw new Error('로그인이 필요해요');
+  if (!_refreshing) _refreshing = (async () => {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: SESSION.refresh_token }) });
+    if (!res.ok) { clearSession(); showLogin('로그인이 만료되었어요. 다시 로그인해주세요.'); throw new Error('로그인이 만료되었어요'); }
+    setSession(await res.json());
+  })().finally(() => { _refreshing = null; });
+  return _refreshing;
+}
+async function ensureSession() {
+  if (!SESSION) { showLogin(); throw new Error('로그인이 필요해요'); }
+  if (Date.now() / 1000 > SESSION.expires_at - 60) await refreshSession();
+}
+async function sbFetch(path, opts = {}) {
+  await ensureSession();
+  const go = () => fetch(SB_URL + path, { ...opts, headers: { ...SB_HEAD(), ...(opts.headers || {}) } });
+  let res = await go();
+  if (res.status === 401) { await refreshSession(); res = await go(); }
+  if (!res.ok) throw new Error(await res.text());
+  return res;
+}
+
+async function sbGet(table, order = 'created_at') {
+  return (await sbFetch(`/rest/v1/${table}?order=${order}`)).json();
+}
+async function sbInsert(table, data) {
+  return (await sbFetch(`/rest/v1/${table}`, { method: 'POST', body: JSON.stringify(data) })).json();
+}
+async function sbUpdate(table, id, data) {
+  return (await sbFetch(`/rest/v1/${table}?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(data) })).json();
+}
+async function sbDelete(table, id) {
+  await sbFetch(`/rest/v1/${table}?id=eq.${id}`, { method: 'DELETE' });
+}
+async function sbUpsert(table, data, onConflict) {
+  return (await sbFetch(`/rest/v1/${table}?on_conflict=${onConflict}`, { method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(data) })).json();
+}
+
+// ==================== 로그인 화면 ====================
+function showLogin(msg) {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('loginPending').style.display = 'none';
+  document.getElementById('loginMsg').textContent = msg || '';
+  document.getElementById('userChip').style.display = 'none';
+}
+async function doLogin(ev) {
+  if (ev) ev.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const msg = document.getElementById('loginMsg');
+  const btn = document.getElementById('loginBtn');
+  if (!email || !pw) { msg.textContent = '이메일과 비밀번호를 입력해주세요.'; return false; }
+  btn.disabled = true; btn.textContent = '로그인 중...'; msg.textContent = '';
+  try {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw }) });
+    if (!res.ok) { msg.textContent = '이메일 또는 비밀번호가 맞지 않아요.'; return false; }
+    setSession(await res.json());
+    document.getElementById('loginPw').value = '';
+    await afterLogin();
+  } catch (e) {
+    msg.textContent = '로그인 중 오류가 났어요: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '로그인';
+  }
+  return false;
+}
+async function loadMe() {
+  try {
+    const arr = await (await sbFetch(`/rest/v1/profiles?id=eq.${SESSION.user.id}&select=*`)).json();
+    ME = arr[0] || null;
+  } catch (e) {
+    if (/profiles/.test(e.message)) throw new Error('DB 권한 설정(SQL)이 아직 적용되지 않았어요. 관리자에게 문의해주세요.');
+    throw e;
+  }
+}
+async function afterLogin() {
+  await loadMe();
+  if (!ME || !ROLE_LABEL[ME.role] || ME.role === 'pending') {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('loginPending').style.display = 'block';
+    document.getElementById('pendingEmail').textContent = SESSION.user.email;
+    return;
+  }
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('userChip').style.display = 'flex';
+  document.getElementById('userName').textContent = ME.name || SESSION.user.email;
+  document.getElementById('userRole').textContent = ROLE_LABEL[ME.role];
+  applyRoleUI();
+  await loadAll();
+}
+function logout() {
+  clearSession();
+  DB = { workers: [], buildings: [], logs: [], directCosts: [] };
+  renderBuildingTable();
+  showLogin('로그아웃했어요.');
+}
+
+// 역할별 화면: 영업팀은 보기 전용 5개 탭, 직수행 건물 금액은 직수행 견적만
+const SALES_TABS = ['dashboard', 'workers', 'buildings', 'profit'];
+function applyRoleUI() {
+  const full = isFull();
+  document.body.classList.toggle('role-sales', !full);
+  document.querySelectorAll('.nav-tab[data-tab]').forEach(t => {
+    t.style.display = (full || SALES_TABS.includes(t.dataset.tab)) ? '' : 'none';
+  });
+  document.querySelectorAll('.staff-only').forEach(e => e.style.display = full ? '' : 'none');
+  document.querySelectorAll('.sales-only').forEach(e => e.style.display = full ? 'none' : '');
+  document.querySelectorAll('.admin-only').forEach(e => e.style.display = isAdmin() ? '' : 'none');
+  const cur = document.querySelector('.nav-tab.active');
+  if (!full && (!cur || !SALES_TABS.includes(cur.dataset.tab))) switchTab('dashboard', document.querySelector('.nav-tab[data-tab="dashboard"]'));
+}
+
+// ==================== 비밀번호 변경 ====================
+function openPwModal() {
+  ['pwNew', 'pwNew2'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('pwModal').style.display = 'flex';
+}
+async function savePassword() {
+  const a = document.getElementById('pwNew').value, b = document.getElementById('pwNew2').value;
+  if (a.length < 8) { showToast('비밀번호는 8자 이상으로 해주세요'); return; }
+  if (a !== b) { showToast('두 비밀번호가 달라요'); return; }
+  try {
+    await sbFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: a }) });
+    closeModal('pwModal');
+    showToast('✅ 비밀번호를 바꿨어요');
+  } catch (e) { showToast('❌ 변경 실패: ' + e.message, 4000); }
+}
+
+// ==================== 권한 관리 (관리자) ====================
+let _profiles = [];
+async function openRoleModal() {
+  document.getElementById('roleModal').style.display = 'flex';
+  const body = document.getElementById('roleTable');
+  body.innerHTML = '<tr><td colspan="4" style="color:var(--gray-400);">불러오는 중...</td></tr>';
+  try {
+    _profiles = await sbGet('profiles', 'created_at');
+    body.innerHTML = _profiles.map(p => {
+      const self = p.id === ME.id;
+      return `<tr>
+        <td style="font-size:12px;">${p.email || '-'}</td>
+        <td><input class="form-input" id="rn_${p.id}" value="${(p.name || '').replace(/"/g, '&quot;')}" style="padding:6px 8px;font-size:13px;"></td>
+        <td><select class="form-select" id="rr_${p.id}" ${self ? 'disabled title="본인 권한은 바꿀 수 없어요"' : ''} style="padding:6px 8px;font-size:13px;">
+          ${['pending', 'sales', 'cleaning', 'admin'].map(r => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${ROLE_LABEL[r]}</option>`).join('')}
+        </select></td>
+        <td><button class="btn btn-primary btn-sm" onclick="saveRole('${p.id}')">저장</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="4">계정이 없어요</td></tr>';
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="4" style="color:var(--red);">불러오기 실패: ${e.message}</td></tr>`;
+  }
+}
+async function saveRole(id) {
+  const data = { name: document.getElementById('rn_' + id).value.trim() };
+  if (id !== ME.id) data.role = document.getElementById('rr_' + id).value;
+  try {
+    await sbUpdate('profiles', id, data);
+    showToast('✅ 저장했어요');
+    if (id === ME.id) { ME.name = data.name; document.getElementById('userName').textContent = data.name || SESSION.user.email; }
+  } catch (e) { showToast('❌ 저장 실패: ' + e.message, 4000); }
+}
+
+let useLocal = false;
+
+
+// ==================== 엑셀 건물 일괄 등록 (파일 선택) ====================
+// 건물 데이터는 페이지 소스에 넣지 않고, 관리자가 엑셀 파일을 골라서 등록 (이미 있는 건물명은 건너뜀)
+const _normName = n => (n || '').replace(/\s+/g, '').toLowerCase();
+function loadSheetJS() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = ok; sc.onerror = () => fail(new Error('엑셀 라이브러리를 불러오지 못했어요'));
+    document.head.appendChild(sc);
+  });
+}
+function importBuildingsFromExcel() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.xlsx,.xls';
+  inp.onchange = () => inp.files[0] && _importExcelFile(inp.files[0]);
+  inp.click();
+}
+const _DAY_KEYS = { '월':'mon','화':'tue','수':'wed','목':'thu','금':'fri','토':'sat','일':'sun' };
+const _DAY_ORDER = ['월','화','수','목','금','토','일'];
+function _parseDays(t) {
+  const out = new Set();
+  (t.match(/[월화수목금토일]\s*~\s*[월화수목금토일]/g) || []).forEach(r => {
+    const [a, b] = r.split('~').map(x => _DAY_ORDER.indexOf(x.trim()));
+    for (let i = a; ; i = (i + 1) % 7) { out.add(_DAY_ORDER[i]); if (i === b) break; }
+  });
+  (t.match(/(^|[^가-힣])([월화수목금토일])(?![가-힣])/g) || []).forEach(m => out.add(m.slice(-1)));
+  return ['mon','tue','wed','thu','fri','sat','sun'].filter(k => [...out].some(d => _DAY_KEYS[d] === k));
+}
+function _rowToBuilding(get) {
+  const S = v => { if (v instanceof Date) return v.toISOString().slice(0, 10); v = v == null ? '' : String(v).trim(); return v === '정보 없음' ? '' : v; };
+  const N = v => (typeof v === 'number' && isFinite(v)) ? Math.round(v) : null;
+  const won = v => N(v) === null ? '' : '₩' + N(v).toLocaleString('ko-KR');
+  const addr = S(get('주소'));
+  const GN = ['강남구','서초구','송파구','강동구','광진구','성동구','용산구','종로구','중구','마포구'];
+  const branch = GN.some(g => addr.includes(g)) ? '강남' : (addr && !addr.includes('서울') ? '강서' : '강남');
+  const gu = addr.match(/([가-힣]+[구군])/);
+  const vendor = S(get('업체명')), ctype = S(get('계약 여부')), freq = S(get('투입횟수')), days = S(get('투입일'));
+  const pay = get('납부금액'), bill = get('청구금액');
+  const memo = [];
+  const l1 = [vendor && '업체: ' + vendor, ctype, freq && '투입: ' + freq].filter(Boolean).join(' · '); if (l1) memo.push(l1);
+  if (days) memo.push('투입일: ' + days);
+  if (S(get('청소 범위'))) memo.push('청소 범위: ' + S(get('청소 범위')));
+  const money = [won(pay) && '용역업체 납부 ' + won(pay), won(bill) && '건물주 청구 ' + won(bill)].filter(Boolean).join(' / '); if (money) memo.push(money);
+  if (S(get('비고'))) memo.push('비고: ' + S(get('비고')));
+  const sales = S(get('영업담당자'));
+  const tail = [sales && sales !== '없음' && '영업담당: ' + sales, S(get('최초계약일')) && '최초계약일: ' + S(get('최초계약일')), S(get('미화팀 투입일')) && '미화팀 투입일: ' + S(get('미화팀 투입일'))].filter(Boolean).join(' · ');
+  if (tail) memo.push(tail);
+  return { name: S(get('건물명')), address: addr, address_base: addr, address_detail: '', contract_amount: N(bill) || 0,
+    vendor_cost: N(pay), cleaning_type: '일상청소', worker_ids: [], branch, region: gu ? gu[1] : '', memo: memo.join('\n'), cleaning_days: _parseDays(days) };
+}
+async function _importExcelFile(file) {
+  const btn = document.getElementById('importBtn');
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = '읽는 중...'; }
+    await loadSheetJS();
+    const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+    const found = [];
+    wb.SheetNames.forEach(sn => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null });
+      const hi = rows.slice(0, 6).findIndex(r => (r || []).some(c => String(c || '').trim() === '건물명'));
+      if (hi < 0) return;
+      const head = rows[hi].map(c => String(c || '').trim());
+      rows.slice(hi + 1).forEach(r => {
+        const get = key => { const i = head.findIndex(h => h.includes(key)); return i < 0 ? null : r[i]; };
+        const b = _rowToBuilding(get);
+        if (b.name) found.push(b);
+      });
+    });
+    if (!found.length) { showToast('❌ \'건물명\' 열이 있는 시트를 찾지 못했어요', 4000); return; }
+    const seen = new Set(DB.buildings.map(b => _normName(b.name)));
+    const toAdd = found.filter(b => { const k = _normName(b.name); if (seen.has(k)) return false; seen.add(k); return true; });
+    if (!toAdd.length) { showToast(`✅ 엑셀 건물 ${found.length}개가 모두 이미 등록되어 있어요`, 3500); return; }
+    if (!confirm(`엑셀 건물 ${found.length}개 중 미등록 ${toAdd.length}개를 추가할까요?\n(이미 있는 ${found.length - toAdd.length}개는 건너뜁니다)`)) return;
+    if (btn) btn.textContent = '등록 중...';
+    const rows = toAdd.map(b => { const r = { ...b }; if (!HAS_VENDOR_COL) delete r.vendor_cost; return r; });
+    for (let i = 0; i < rows.length; i += 50) await sbInsert('buildings', rows.slice(i, i + 50));
+    await loadAll();
+    showToast(`✅ ${toAdd.length}개 건물 등록 완료`, 3500);
+  } catch (e) {
+    showToast('❌ 등록 실패: ' + e.message, 5000);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '📥 엑셀 건물 일괄 등록'; }
+  }
+}
+
+// ==================== INIT ====================
+window.onload = () => {
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('dashMonth').value = ym;
+  document.getElementById('logMonth').value = ym;
+  document.getElementById('settleMonth').value = ym;
+  document.getElementById('dcMonth').value = ym;
+  initProfitControls();
+  initBuildingSearch();
+  restoreFolds();
+  document.getElementById('lDate').value = now.toISOString().slice(0,10);
+
+  // 저장된 로그인 세션이 있으면 이어서, 없으면 로그인 화면
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('dj_session') || 'null'); } catch (e) {}
+  if (saved && saved.refresh_token) {
+    SESSION = saved;
+    afterLogin().catch(e => { if (SESSION) showLogin(e.message); });
+  } else {
+    showLogin();
+  }
+};
+
+// ==================== SUPABASE ====================
+
+function loadLocalData() {
+  try {
+    DB.workers = JSON.parse(localStorage.getItem('db_workers') || '[]');
+    DB.buildings = JSON.parse(localStorage.getItem('db_buildings') || '[]');
+    DB.logs = JSON.parse(localStorage.getItem('db_logs') || '[]');
+  } catch(e) {}
+
+  renderAll();
+}
+
+function saveLocalData() {
+  localStorage.setItem('db_workers', JSON.stringify(DB.workers));
+  localStorage.setItem('db_buildings', JSON.stringify(DB.buildings));
+  localStorage.setItem('db_logs', JSON.stringify(DB.logs));
+}
+
+// buildings 테이블에 vendor_cost 칸이 있는지 1회 확인 (없으면 메모 기반으로 동작)
+let HAS_VENDOR_COL = false;
+let _vendorColChecked = false;
+async function checkVendorCol() {
+  if (_vendorColChecked || !ME) return;
+  try {
+    await ensureSession();
+    const res = await fetch(`${SB_URL}/rest/v1/buildings?select=vendor_cost&limit=1`, { headers: SB_HEAD() });
+    HAS_VENDOR_COL = res.ok;
+    _vendorColChecked = true;
+  } catch (e) {}
+}
+
+async function loadAll() {
+  if (useLocal) { loadLocalData(); return; }
+  if (!SESSION || !ME) return;
+  await checkVendorCol();
+  try {
+    if (isFull()) {
+      const [workers, buildings, logs, directCosts] = await Promise.all([
+        sbGet('workers', 'created_at'),
+        sbGet('buildings', 'created_at'),
+        sbGet('logs', 'date'),
+        sbGet('direct_costs', 'month').catch(() => [])
+      ]);
+      DB.workers = workers || [];
+      DB.buildings = buildings || [];
+      DB.logs = logs || [];
+      DB.directCosts = directCosts || [];
+      renderAll();
+    } else {
+      // 영업팀: 건물 + 급여를 뺀 담당자 + 추가비용을 뺀 근무기록(직수행 건물 제외)
+      const [buildings, workers, logs] = await Promise.all([
+        sbGet('buildings', 'created_at'),
+        sbGet('workers_sales', 'created_at'),
+        sbGet('logs_sales', 'date')
+      ]);
+      DB.buildings = buildings || [];
+      DB.workers = (workers || []).map(x => x.r);
+      DB.logs = (logs || []).map(x => x.r);
+      DB.directCosts = [];
+      renderAll();
+    }
+    updateSyncTime();
+  } catch(e) {
+    document.getElementById('dbDot').className = 'db-dot err';
+    document.getElementById('dbStatusText').textContent = '연결 오류';
+    showToast('❌ 데이터 로드 실패: ' + e.message);
+  }
+}
+
+function updateSyncTime() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('dbDot').className = 'db-dot ok';
+  document.getElementById('dbStatusText').textContent = '동기화됨';
+  document.getElementById('dbSyncTime').textContent = `· 최신 동기화 ${hh}:${mm}:${ss}`;
+}
+
+// 30초마다 자동 폴링
+setInterval(() => { if (!useLocal && SESSION && ME && ROLE_LABEL[ME.role] && ME.role !== 'pending') loadAll(); }, 30000);
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+// ==================== RENDER ALL ====================
+function renderAll() {
+  renderWorkerTable();
+  renderBuildingTable();
+  renderLogs();
+  renderDashboard();
+  if (isFull()) renderSettlement();
+  renderProfit();
+  renderDirect();
+}
+
+// ==================== TAB ====================
+function switchTab(name, el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'settlement') renderSettlement();
+  if (name === 'profit') renderProfit();
+  if (name === 'direct') renderDirect(true);
+  // Invalidate map size when switching back to dashboard
+  if (name === 'dashboard') setTimeout(() => initDashMap(), 100);
+}
+
+// ==================== WORKERS ====================
+function openWorkerModal(id = null) {
+  document.getElementById('workerEditId').value = id || '';
+  document.getElementById('workerModalTitle').textContent = id ? '담당자 수정' : '담당자 추가';
+  if (id) {
+    const w = DB.workers.find(x => x.id === id);
+    document.getElementById('wName').value = w.name;
+    document.getElementById('wPhone').value = w.phone || '';
+    document.getElementById('wType').value = w.type;
+    document.getElementById('wWage').value = w.wage;
+    document.getElementById('wRegion').value = w.region || '서울';
+    document.getElementById('wBranch').value = w.branch || '강남지점';
+    document.getElementById('wMemo').value = w.memo || '';
+  } else {
+    ['wName','wPhone','wWage','wMemo'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('wType').value = 'monthly';
+    document.getElementById('wRegion').value = '서울';
+    document.getElementById('wBranch').value = '강남지점';
+  }
+  toggleWageField();
+  document.getElementById('workerModal').style.display = 'flex';
+}
+
+function toggleWageField() {
+  const t = document.getElementById('wType').value;
+  document.getElementById('wWageLabel').textContent = t === 'monthly' ? '월급 (원)' : '시급 (원)';
+}
+
+async function saveWorker() {
+  const name = document.getElementById('wName').value.trim();
+  if (!name) { showToast('이름을 입력해주세요'); return; }
+  const editId = document.getElementById('workerEditId').value;
+  const data = {
+    name,
+    phone: document.getElementById('wPhone').value,
+    type: document.getElementById('wType').value,
+    wage: parseInt(document.getElementById('wWage').value) || 0,
+    region: document.getElementById('wRegion').value,
+    branch: document.getElementById('wBranch').value,
+    memo: document.getElementById('wMemo').value
+  };
+
+  if (editId) {
+    if (useLocal) {
+      const idx = DB.workers.findIndex(x => x.id === editId);
+      DB.workers[idx] = { ...DB.workers[idx], ...data };
+      saveLocalData();
+    } else {
+      await sbUpdate('workers', editId, data);
+      await loadAll();
+    }
+  } else {
+    if (useLocal) {
+      DB.workers.push({ ...data, id: genId(), created_at: new Date().toISOString() });
+      saveLocalData();
+    } else {
+      await sbInsert('workers', data);
+      await loadAll();
+    }
+  }
+
+  closeModal('workerModal');
+  renderAll();
+  showToast('✅ 저장 완료');
+}
+
+let workerFilterBranch = 'all';
+
+function filterWorkers(branch, el) {
+  workerFilterBranch = branch;
+  document.querySelectorAll('.worker-filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderWorkerTable();
+}
+
+function renderWorkerTable() {
+  const wrap = document.getElementById('workerTable');
+  let workers = DB.workers;
+  if (workerFilterBranch !== 'all') workers = workers.filter(w => w.branch === workerFilterBranch);
+
+  if (!workers.length) {
+    wrap.innerHTML = '<div class="empty" style="grid-column:1/-1;padding:48px 20px;"><div class="empty-icon">👤</div><p>담당자를 추가해주세요</p></div>';
+    wrap.style.display = 'block';
+    return;
+  }
+  wrap.style.display = 'contents';
+
+  // Color pool for avatars
+  const colors = ['blue','green','blue','green'];
+  wrap.innerHTML = workers.map((w, i) => {
+    const assignedBuildings = DB.buildings.filter(b => (b.worker_ids || []).includes(w.id));
+    const bCount = assignedBuildings.length;
+    const hasAddr = assignedBuildings.some(b => b.address);
+    const initials = w.name.slice(0,2);
+    const colorClass = i % 2 === 0 ? '' : 'green';
+    return `<div class="worker-card" id="wcard-${w.id}" onclick="openMapPanel('${w.id}')">
+      <div class="worker-card-header">
+        <div class="worker-avatar ${colorClass}">${initials}</div>
+        <div>
+          <div class="worker-card-name">${w.name}</div>
+          <div class="worker-card-meta">${w.phone || '연락처 없음'} · ${w.branch || ''} ${w.region || ''}</div>
+        </div>
+        <span class="badge ${w.type==='monthly'?'badge-blue':'badge-yellow'}" style="margin-left:auto;">${w.type==='monthly'?'월급':'시급'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray-400);margin-bottom:6px;">담당 건물 <strong style="color:var(--gray-700);">${bCount}개</strong></div>
+      <div class="worker-card-buildings">
+        ${assignedBuildings.slice(0,6).map(b =>
+          `<span class="worker-card-building-tag">🏢 ${b.name}</span>`
+        ).join('')}
+        ${bCount > 6 ? `<span class="worker-card-building-tag" style="color:var(--blue);">+${bCount-6}개 더</span>` : ''}
+        ${bCount === 0 ? '<span style="font-size:12px;color:var(--gray-300);">배정 건물 없음</span>' : ''}
+      </div>
+      <div class="worker-card-footer">
+        <div class="staff-only" style="font-size:13px;font-weight:600;">${fmtWon(w.wage)}<span style="font-size:11px;font-weight:400;color:var(--gray-400);">${w.type==='monthly'?'/월':'/시간'}</span></div>
+        <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
+          ${bCount>0 ? `<button class="map-btn" onclick="openMapPanel('${w.id}')">🗺️ 지도 보기</button>` : ''}
+          <button class="btn btn-ghost btn-sm staff-only" onclick="openWorkerModal('${w.id}')">수정</button>
+          <button class="btn btn-danger btn-sm staff-only" onclick="deleteWorker('${w.id}')">삭제</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== MAP ENGINE (Kakao Maps) ====================
+const geocodeCache = {};
+const WORKER_COLORS = ['#3B8CE4','#16A34A','#7C3AED','#DB2777','#0891B2','#EA580C','#059669','#CA8A04'];
+const UNASSIGNED_COLOR = '#F59E0B';
+
+function waitKakao() {
+  return new Promise(resolve => {
+    if (window.kakao && window.kakao.maps) return resolve();
+    const t = setInterval(() => {
+      if (window.kakao && window.kakao.maps) { clearInterval(t); resolve(); }
+    }, 100);
+  });
+}
+
+async function geocodeAddress(address) {
+  if (!address) return null;
+  if (geocodeCache[address]) return geocodeCache[address];
+  await waitKakao();
+  return new Promise(resolve => {
+    const geocoder = new kakao.maps.services.Geocoder();
+    geocoder.addressSearch(address, (result, status) => {
+      if (status === kakao.maps.services.Status.OK) {
+        const r = { lat: parseFloat(result[0].y), lng: parseFloat(result[0].x) };
+        geocodeCache[address] = r;
+        resolve(r);
+      } else resolve(null);
+    });
+  });
+}
+
+function workerColorIndex() {
+  const map = {};
+  DB.workers.forEach((w, i) => { map[w.id] = WORKER_COLORS[i % WORKER_COLORS.length]; });
+  return map;
+}
+
+// ---- DASHBOARD MAP ----
+let dashMapInst = null;
+let dashMapMarkers = [];
+let dashMapFilterWorkerId = null;
+
+async function initDashMap() {
+  if (!document.getElementById('dashMap')) return;
+  await waitKakao();
+  if (dashMapInst) dashMapInst = null;
+
+  const container = document.getElementById('dashMap');
+  dashMapInst = new kakao.maps.Map(container, {
+    center: new kakao.maps.LatLng(37.5665, 126.9780),
+    level: 8
+  });
+  await renderDashMapMarkers();
+}
+
+async function renderDashMapMarkers(filterWorkerId = null) {
+  dashMapFilterWorkerId = filterWorkerId;
+  if (!dashMapInst) return;
+
+  dashMapMarkers.forEach(m => m.setMap(null));
+  dashMapMarkers = [];
+
+  const colorMap = workerColorIndex();
+  const bounds = new kakao.maps.LatLngBounds();
+  let hasCoord = false;
+
+  for (const b of DB.buildings) {
+    if (!b.address) continue;
+    const coord = await geocodeAddress(b.address);
+    if (!coord) continue;
+
+    const isAssigned = (b.worker_ids || []).length > 0;
+    const isHighlighted = !filterWorkerId || (b.worker_ids || []).includes(filterWorkerId);
+    if (!isHighlighted) continue;
+
+    const color = isAssigned ? colorMap[(b.worker_ids||[])[0]] || WORKER_COLORS[0] : UNASSIGNED_COLOR;
+    const workerNames = (b.worker_ids||[]).map(id => DB.workers.find(w=>w.id===id)?.name).filter(Boolean).join(', ');
+    const pos = new kakao.maps.LatLng(coord.lat, coord.lng);
+
+    const content = document.createElement('div');
+    content.style.cssText = `background:${color};color:#fff;padding:4px 9px;border-radius:14px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.22);border:2px solid rgba(255,255,255,0.8);cursor:pointer;`;
+    content.textContent = '🏢 ' + b.name;
+
+    const overlay = new kakao.maps.CustomOverlay({ position: pos, content, yAnchor: 1 });
+    overlay.setMap(dashMapInst);
+
+    // 클릭 인포윈도우
+    const iw = new kakao.maps.InfoWindow({
+      content: `<div style="padding:10px 14px;min-width:160px;font-size:13px;">
+        <div style="font-weight:700;margin-bottom:4px;">${b.name}</div>
+        <div style="color:#64748B;font-size:12px;line-height:1.5;">
+          ${b.address}<br>
+          담당: ${workerNames || '⚠️ 미배정'}<br>
+          청구: ${b.contract_amount ? '₩'+b.contract_amount.toLocaleString() : '-'}
+        </div>
+        <span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:${isAssigned?'#DCFCE7':'#FEF3C7'};color:${isAssigned?'#16A34A':'#D97706'};">${isAssigned?'배정 완료':'미배정'}</span>
+      </div>`,
+      removable: true
+    });
+    content.onclick = () => iw.open(dashMapInst, { getPosition: () => pos });
+
+    dashMapMarkers.push(overlay);
+    bounds.extend(pos);
+    hasCoord = true;
+  }
+
+  if (hasCoord) dashMapInst.setBounds(bounds);
+  const resetBtn = document.getElementById('dashMapResetBtn');
+  if (resetBtn) resetBtn.style.display = filterWorkerId ? 'inline-flex' : 'none';
+}
+
+function resetDashMap() {
+  renderDashMapMarkers(null);
+  document.querySelectorAll('#dashWorkerTable tr').forEach(r => r.style.background = '');
+}
+
+function filterDashMapByWorker(workerId, rowEl) {
+  if (dashMapFilterWorkerId === workerId) { resetDashMap(); if (rowEl) rowEl.style.background = ''; return; }
+  document.querySelectorAll('#dashWorkerTable tr').forEach(r => r.style.background = '');
+  if (rowEl) rowEl.style.background = 'var(--blue-light)';
+  renderDashMapMarkers(workerId);
+  document.getElementById('dashMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ---- WORKER PANEL MAP ----
+let workerPanelMap = null;
+
+function openMapPanel(workerId) {
+  const w = DB.workers.find(x => x.id === workerId);
+  if (!w) return;
+  const buildings = DB.buildings.filter(b => (b.worker_ids||[]).includes(workerId));
+
+  document.getElementById('mapPanelName').textContent = w.name + ' 담당자';
+  document.getElementById('mapPanelSub').textContent = `담당 건물 ${buildings.length}개`;
+  document.querySelectorAll('.worker-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('wcard-' + workerId);
+  if (card) card.classList.add('selected');
+
+  const listEl = document.getElementById('mapBuildingList');
+  listEl.innerHTML = buildings.length ? buildings.map((b, i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-100);">
+      <div style="width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:600;font-size:13px;">${b.name}</div>
+        <div style="font-size:11px;color:var(--gray-400);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.address || '⚠️ 주소 미등록'}</div>
+        ${(b.cleaning_days||[]).length ? '<div class="day-chips" style="margin-top:3px;">'+renderDayChips(b.cleaning_days)+'</div>' : ''}
+      </div>
+    </div>`).join('')
+  : '<div style="padding:12px;text-align:center;color:var(--gray-400);font-size:13px;">배정된 건물이 없습니다</div>';
+
+  document.getElementById('workerMapPanel').style.display = 'flex';
+  document.getElementById('mapPanelOverlay').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => initWorkerPanelMap(buildings, workerId), 80);
+}
+
+async function initWorkerPanelMap(buildings, workerId) {
+  await waitKakao();
+  const container = document.getElementById('workerKakaoMap');
+  workerPanelMap = new kakao.maps.Map(container, {
+    center: new kakao.maps.LatLng(37.5665, 126.9780),
+    level: 8
+  });
+
+  const colorMap = workerColorIndex();
+  const color = colorMap[workerId] || WORKER_COLORS[0];
+  const bounds = new kakao.maps.LatLngBounds();
+  let hasCoord = false;
+
+  for (const [i, b] of buildings.entries()) {
+    if (!b.address) continue;
+    const coord = await geocodeAddress(b.address);
+    if (!coord) continue;
+
+    const pos = new kakao.maps.LatLng(coord.lat, coord.lng);
+    const content = document.createElement('div');
+    content.style.cssText = `width:28px;height:28px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.25);border:2px solid rgba(255,255,255,0.9);cursor:pointer;`;
+    content.textContent = i + 1;
+
+    const overlay = new kakao.maps.CustomOverlay({ position: pos, content, yAnchor: 0.5 });
+    overlay.setMap(workerPanelMap);
+
+    const iw = new kakao.maps.InfoWindow({
+      content: `<div style="padding:8px 12px;font-size:13px;font-weight:700;">${b.name}</div>`,
+      removable: true
+    });
+    content.onclick = () => iw.open(workerPanelMap, { getPosition: () => pos });
+
+    bounds.extend(pos);
+    hasCoord = true;
+  }
+
+  if (hasCoord) workerPanelMap.setBounds(bounds);
+}
+
+function closeMapPanel() {
+  document.getElementById('workerMapPanel').style.display = 'none';
+  document.getElementById('mapPanelOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+  document.querySelectorAll('.worker-card').forEach(c => c.classList.remove('selected'));
+  if (workerPanelMap) { workerPanelMap.remove(); workerPanelMap = null; }
+}
+
+// ==================== CLEANING DAYS ====================
+const DAY_KO = { mon:'월', tue:'화', wed:'수', thu:'목', fri:'금', sat:'토', sun:'일' };
+const DAY_ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
+
+function toggleDay(btn) {
+  btn.classList.toggle('on');
+}
+
+function renderDayChips(days) {
+  if (!days || !days.length) return '<span style="color:var(--gray-300);font-size:11px;">미설정</span>';
+  return DAY_ORDER
+    .filter(d => days.includes(d))
+    .map(d => `<span class="day-chip day-chip-${d}">${DAY_KO[d]}</span>`)
+    .join('');
+}
+
+// ==================== ADDRESS SEARCH (Kakao REST API) ====================
+const KAKAO_API_KEY = '568067872b554b2b55aa9831356efe21';
+let _addrResultsData = [];
+
+async function addrSearch() {
+  const q = document.getElementById('bAddrQuery').value.trim();
+  if (!q || q.length < 2) return;
+
+  const resultsEl = document.getElementById('addrResults');
+  resultsEl.style.display = 'block';
+  resultsEl.innerHTML = '<div style="padding:12px 14px;color:var(--gray-400);font-size:13px;">검색 중...</div>';
+
+  try {
+    // 도로명 주소 검색
+    const [roadRes, keywordRes] = await Promise.all([
+      fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(q)}&size=5`, {
+        headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` }
+      }),
+      fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(q)}&size=5`, {
+        headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` }
+      })
+    ]);
+
+    const roadData = await roadRes.json();
+    const keywordData = await keywordRes.json();
+
+    // 주소 검색 결과 + 키워드 검색 결과 합치기
+    const addrDocs = (roadData.documents || []).map(d => ({
+      name: d.address_name,
+      road: d.road_address?.address_name || d.address_name,
+      x: d.x, y: d.y,
+      type: 'address'
+    }));
+    const kwDocs = (keywordData.documents || []).map(d => ({
+      name: d.place_name,
+      road: d.road_address_name || d.address_name,
+      x: d.x, y: d.y,
+      type: 'keyword'
+    }));
+
+    _addrResultsData = [...addrDocs, ...kwDocs].slice(0, 8);
+
+    if (!_addrResultsData.length) {
+      resultsEl.innerHTML = '<div style="padding:12px 14px;color:var(--gray-400);font-size:13px;">결과 없음. 다른 키워드로 시도해보세요.</div>';
+      return;
+    }
+
+    resultsEl.innerHTML = _addrResultsData.map((r, i) => `
+      <div style="padding:10px 14px;border-bottom:1px solid var(--gray-100);font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-weight:600;color:var(--gray-800);">${r.name}</div>
+          ${r.road && r.road !== r.name ? `<div style="font-size:11px;color:var(--gray-400);margin-top:2px;">도로명: ${r.road}</div>` : ''}
+        </div>
+        <button type="button" onclick="selectAddr(${i})" class="btn btn-primary btn-sm" style="flex-shrink:0;">선택</button>
+      </div>`).join('');
+
+  } catch(e) {
+    resultsEl.innerHTML = '<div style="padding:12px 14px;color:var(--red);font-size:13px;">검색 오류가 발생했습니다.</div>';
+  }
+}
+
+function selectAddr(idx) {
+  const r = _addrResultsData[idx];
+  if (!r) return;
+
+  const fullAddr = r.road || r.name;
+  document.getElementById('bAddress').value = fullAddr;
+  document.getElementById('bAddrQuery').value = fullAddr;
+
+  // 좌표 캐시 저장
+  if (r.x && r.y) geocodeCache[fullAddr] = { lat: parseFloat(r.y), lng: parseFloat(r.x) };
+
+  // 지역(구) 자동 추출
+  const guMatch = fullAddr.match(/([가-힣]+[구군])/);
+  if (guMatch) document.getElementById('bRegion').value = guMatch[1];
+
+  // 지점 자동 추정
+  const gangnamGu = ['강남구','서초구','송파구','강동구','광진구','성동구','용산구','종로구','중구','마포구'];
+  if (gangnamGu.some(g => fullAddr.includes(g))) {
+    document.getElementById('bBranch').value = '강남';
+  } else if (!fullAddr.includes('서울')) {
+    document.getElementById('bBranch').value = '강서';
+  }
+
+  const selEl = document.getElementById('addrSelected');
+  selEl.textContent = '📍 ' + fullAddr;
+  selEl.style.display = 'block';
+
+  hideAddrResults();
+  document.getElementById('bAddressDetail').focus();
+}
+
+function hideAddrResults() {
+  const el = document.getElementById('addrResults');
+  if (el) el.style.display = 'none';
+}
+
+// 바깥 클릭 시 결과 닫기
+
+
+async function deleteWorker(id) {
+  if (!confirm('삭제할까요?')) return;
+  if (useLocal) {
+    DB.workers = DB.workers.filter(x => x.id !== id);
+    saveLocalData();
+  } else {
+    await sbDelete('workers', id);
+    await loadAll();
+  }
+  renderAll();
+  showToast('삭제되었습니다');
+}
+
+// ==================== BUILDINGS ====================
+function openBuildingModal(id = null) {
+  document.getElementById('buildingEditId').value = id || '';
+  document.getElementById('buildingModalTitle').textContent = id ? '건물 수정' : '건물 추가';
+
+  // Worker multi-select
+  const box = document.getElementById('bWorkerSelect');
+  const selectedIds = id ? (DB.buildings.find(x => x.id === id)?.worker_ids || []) : [];
+  box.innerHTML = DB.workers.map(w =>
+    `<label class="multi-select-item">
+      <input type="checkbox" value="${w.id}" ${selectedIds.includes(w.id) ? 'checked' : ''}>
+      ${w.name} (${w.type === 'monthly' ? '월급' : '시급'})
+    </label>`
+  ).join('') || '<div style="padding:12px;color:var(--gray-400);font-size:13px;">담당자를 먼저 등록해주세요</div>';
+
+  if (id) {
+    const b = DB.buildings.find(x => x.id === id);
+    document.getElementById('bName').value = b.name;
+    document.getElementById('bAddress').value = b.address || '';
+    document.getElementById('bAddrQuery').value = b.address_base || b.address || '';
+    const selEl2 = document.getElementById('addrSelected');
+    if (b.address) { selEl2.textContent = '📍 ' + (b.address_base || b.address); selEl2.style.display = 'block'; } else { selEl2.style.display = 'none'; }
+    document.getElementById('bAddressDetail').value = b.address_detail || '';
+    document.getElementById('bContract').value = b.contract_amount;
+    const vc = vendorCostOf(b);
+    document.getElementById('bVendorCost').value = vc == null ? '' : vc;
+    document.getElementById('bType').value = b.cleaning_type || '일상청소';
+    document.getElementById('bExec').value = b.exec_type || '';
+    document.getElementById('bQuote').value = b.direct_quote == null ? '' : b.direct_quote;
+    document.getElementById('bBranch').value = b.branch || '강남';
+    document.getElementById('bRegion').value = b.region || '';
+    document.getElementById('bMemo').value = b.memo || '';
+    // Restore cleaning days
+    const savedDays = b.cleaning_days || [];
+    document.querySelectorAll('#bDayPicker .day-btn').forEach(btn => {
+      btn.classList.toggle('on', savedDays.includes(btn.dataset.day));
+    });
+  } else {
+    ['bName','bAddress','bAddrQuery','bAddressDetail','bContract','bVendorCost','bMemo','bRegion','bExec','bQuote'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('addrSelected').style.display = 'none';
+    hideAddrResults();
+    document.querySelectorAll('#bDayPicker .day-btn').forEach(btn => btn.classList.remove('on'));
+    document.getElementById('bType').value = '일상청소';
+    document.getElementById('bBranch').value = '강남';
+  }
+  toggleQuoteField();
+  document.getElementById('buildingModal').style.display = 'flex';
+}
+function toggleQuoteField() {
+  document.getElementById('bQuoteGroup').style.visibility = document.getElementById('bExec').value === '직수행' ? 'visible' : 'hidden';
+  // 둥지 견적비는 미화팀·관리자만 입력 (영업팀은 보기만)
+  document.getElementById('bQuote').disabled = !isFull();
+  document.getElementById('bQuoteHint').textContent = isFull() ? '영업이익 계산에 쓰여요 (영업팀은 보기만 가능)' : '미화팀이 입력하는 금액이에요';
+}
+
+async function saveBuilding() {
+  const name = document.getElementById('bName').value.trim();
+  if (!name) { showToast('건물명을 입력해주세요'); return; }
+  const workerIds = [...document.querySelectorAll('#bWorkerSelect input:checked')].map(c => c.value);
+  const editId = document.getElementById('buildingEditId').value;
+  const addrBase = document.getElementById('bAddress').value;
+  const addrDetail = document.getElementById('bAddressDetail').value;
+  const fullAddress = addrDetail ? addrBase + ' ' + addrDetail : addrBase;
+  const data = {
+    name,
+    address: fullAddress,
+    address_base: addrBase,
+    address_detail: addrDetail,
+    contract_amount: parseInt(document.getElementById('bContract').value) || 0,
+    cleaning_type: document.getElementById('bType').value,
+    worker_ids: workerIds,
+    branch: document.getElementById('bBranch').value,
+    region: document.getElementById('bRegion').value,
+    memo: document.getElementById('bMemo').value,
+    cleaning_days: [...document.querySelectorAll('#bDayPicker .day-btn.on')].map(b => b.dataset.day),
+    exec_type: document.getElementById('bExec').value || null,
+    direct_quote: document.getElementById('bQuote').value.trim() === '' ? null : (parseInt(document.getElementById('bQuote').value) || 0)
+  };
+  if (!isFull()) delete data.direct_quote;
+  // 월 투입금액: DB 칸(vendor_cost)이 있으면 그곳에, 없으면 메모의 '용역업체 납부' 줄에 저장
+  const vcRaw = document.getElementById('bVendorCost').value.trim();
+  const vcVal = vcRaw === '' ? null : (parseInt(vcRaw) || 0);
+  if (HAS_VENDOR_COL) data.vendor_cost = vcVal;
+  if (!HAS_VENDOR_COL || /용역업체 납부/.test(data.memo)) data.memo = setMemoVendorCost(data.memo, vcVal);
+  // Clear geocode cache for this address so map re-geocodes
+  if (geocodeCache[fullAddress]) delete geocodeCache[fullAddress];
+
+  if (editId) {
+    if (useLocal) {
+      const idx = DB.buildings.findIndex(x => x.id === editId);
+      DB.buildings[idx] = { ...DB.buildings[idx], ...data };
+      saveLocalData();
+    } else {
+      await sbUpdate('buildings', editId, data);
+      await loadAll();
+    }
+  } else {
+    if (useLocal) {
+      DB.buildings.push({ ...data, id: genId(), created_at: new Date().toISOString() });
+      saveLocalData();
+    } else {
+      await sbInsert('buildings', data);
+      await loadAll();
+    }
+  }
+  closeModal('buildingModal');
+  renderAll();
+  showToast('✅ 저장 완료');
+}
+
+let _expandedBuildingId = null;
+
+function toggleBuildingDetail(id) {
+  _expandedBuildingId = _expandedBuildingId === id ? null : id;
+  renderBuildingTable();
+}
+
+// 건물 검색 (한글 입력 중에는 조합이 끝난 뒤 검색)
+let _bComposing = false;
+function initBuildingSearch() {
+  const s = document.getElementById('bSearch');
+  s.addEventListener('compositionstart', () => { _bComposing = true; });
+  s.addEventListener('compositionend', () => { _bComposing = false; renderBuildingTable(); });
+  s.addEventListener('input', () => { if (!_bComposing) renderBuildingTable(); });
+  s.addEventListener('keydown', e => { if (e.key === 'Escape') { s.value = ''; renderBuildingTable(); } });
+}
+const _norm = t => (t || '').replace(/\s+/g, '').toLowerCase();
+const EXEC_LABEL = { '직수행': '직수행', '업체': '업체 위탁', '인건비': '인건비 투입' };
+function execBadge(t) {
+  return t && EXEC_LABEL[t] ? `<span class="exec-badge exec-${t}">${EXEC_LABEL[t]}</span>` : '<span class="exec-badge exec-none">미지정</span>';
+}
+// 담당자 이름: 미화팀은 workers 표에서, 영업팀은 뷰가 내려준 이름으로
+function workerNamesOf(b) {
+  if (b.worker_names) return b.worker_names.filter(Boolean);
+  return (b.worker_ids || []).map(id => DB.workers.find(w => w.id === id)?.name).filter(Boolean);
+}
+function filteredBuildings() {
+  const q = _norm(document.getElementById('bSearch')?.value);
+  const br = document.getElementById('bBranchFilter')?.value || 'all';
+  const ex = document.getElementById('bExecFilter')?.value || 'all';
+  return DB.buildings.filter(b => {
+    if (br !== 'all' && b.branch !== br) return false;
+    if (ex === 'none' ? !!EXEC_LABEL[b.exec_type] : (ex !== 'all' && b.exec_type !== ex)) return false;
+    if (!q) return true;
+    const workers = workerNamesOf(b).join(' ');
+    return _norm([b.name, b.address, b.region, b.memo, workers].join(' ')).includes(q);
+  });
+}
+function _hl(text) {
+  const q = (document.getElementById('bSearch')?.value || '').trim();
+  if (!q || !text) return text;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return text;
+  return text.slice(0, i) + '<mark style="background:#FEF08A;padding:0 1px;border-radius:2px;">' + text.slice(i, i + q.length) + '</mark>' + text.slice(i + q.length);
+}
+
+function renderBuildingTable() {
+  const tbody = document.getElementById('buildingTable');
+  const cnt = document.getElementById('bCount');
+  const full = isFull();
+  const COLS = 12;
+  if (!DB.buildings.length) {
+    if (cnt) cnt.textContent = '';
+    tbody.innerHTML = `<tr><td colspan="${COLS}"><div class="empty"><div class="empty-icon">🏢</div><p>${full ? '건물을 추가해주세요' : '등록된 건물이 없어요'}</p></div></td></tr>`;
+    return;
+  }
+  const list = filteredBuildings();
+  const filtering = list.length !== DB.buildings.length;
+  if (cnt) cnt.textContent = filtering ? `${list.length} / ${DB.buildings.length}개` : `${DB.buildings.length}개`;
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="${COLS}"><div class="empty"><div class="empty-icon">🔍</div><p>검색 결과가 없습니다</p></div></td></tr>`;
+    return;
+  }
+  // 결과가 1개면 상세를 자동으로 펼침
+  const autoOpen = list.length === 1 && document.getElementById('bSearch').value.trim() ? list[0].id : null;
+  tbody.innerHTML = list.map(b => {
+    const workers = workerNamesOf(b);
+    const isExpanded = _expandedBuildingId === b.id || autoOpen === b.id;
+    const quote = b.exec_type === '직수행' && b.direct_quote != null ? fmtWon(b.direct_quote) : '<span style="color:var(--gray-300);">-</span>';
+    const memoShort = b.memo ? (b.memo.length > 20 ? b.memo.slice(0,20) + '...' : b.memo) : '-';
+
+    const mainRow = `<tr class="building-row-clickable" onclick="toggleBuildingDetail('${b.id}')">
+      <td><span class="badge ${b.branch==='강남'?'badge-blue':'badge-green'}">${b.branch||'-'}</span></td>
+      <td><strong>${_hl(b.name)}</strong> <span style="color:var(--gray-300);font-size:11px;">${isExpanded ? '▲' : '▼'}</span></td>
+      <td style="font-size:12px;color:var(--gray-500);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.address || '-'}</td>
+      <td><span class="badge badge-gray">${b.region||'-'}</span></td>
+      <td>${execBadge(b.exec_type)}</td>
+      <td>${fmtWon(b.contract_amount)}</td>
+      <td style="white-space:nowrap;">${quote}</td>
+      <td><div class="assign-tags">${workers.length ? workers.map(n => `<span class="assign-tag">${n}</span>`).join('') : '<span class="badge badge-gray">미배정</span>'}</div></td>
+      <td><div class="day-chips">${renderDayChips(b.cleaning_days)}</div></td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;">${memoShort}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-ghost btn-sm" onclick="openBuildingModal('${b.id}')">수정</button>
+        ${full ? `<button class="btn btn-danger btn-sm" onclick="deleteBuilding('${b.id}')">삭제</button>` : ''}
+      </td>
+    </tr>`;
+
+    const detailRow = isExpanded ? `<tr class="building-detail-row">
+      <td colspan="${COLS}">
+        <div class="building-detail-box">
+          <div class="building-detail-item" style="grid-column:1/-1;">
+            <label>📍 주소</label>
+            <div class="val">${b.address || '-'}${b.address_detail ? ' ' + b.address_detail : ''}</div>
+          </div>
+          <div class="building-detail-item">
+            <label>💰 월 계약금액</label>
+            <div class="val">${fmtWon(b.contract_amount)}</div>
+          </div>
+          <div class="building-detail-item">
+            <label>🧽 수행 방식</label>
+            <div class="val">${execBadge(b.exec_type)}${b.exec_type === '직수행' ? ` &nbsp;견적 <b>${b.direct_quote != null ? fmtWon(b.direct_quote) : '미입력'}</b>` : ''}</div>
+          </div>
+          <div class="building-detail-item">
+            <label>🧹 청소 유형</label>
+            <div class="val">${b.cleaning_type || '-'}</div>
+          </div>
+          <div class="building-detail-item">
+            <label>📅 청소 요일</label>
+            <div class="val"><div class="day-chips">${renderDayChips(b.cleaning_days)}</div></div>
+          </div>
+          <div class="building-detail-item">
+            <label>👤 담당자</label>
+            <div class="val">${workers.length ? workers.join(', ') : '미배정'}</div>
+          </div>
+          <div class="building-detail-item" style="grid-column:1/-1;">
+            <label>📝 메모 / 청소 범위 및 시간</label>
+            <div class="val" style="background:#fff;padding:10px 14px;border-radius:8px;border:1px solid var(--gray-200);min-height:60px;">${(b.memo || '-').split('\n').join('<br>')}</div>
+          </div>
+        </div>
+      </td>
+    </tr>` : '';
+
+    return mainRow + detailRow;
+  }).join('');
+}
+
+async function deleteBuilding(id) {
+  if (!confirm('삭제할까요?')) return;
+  if (useLocal) {
+    DB.buildings = DB.buildings.filter(x => x.id !== id);
+    saveLocalData();
+  } else {
+    await sbDelete('buildings', id);
+    await loadAll();
+  }
+  renderAll();
+  showToast('삭제되었습니다');
+}
+
+// ==================== LOGS ====================
+function openLogModal(id = null) {
+  document.getElementById('logEditId').value = id || '';
+  document.getElementById('logModalTitle').textContent = id ? '근무기록 수정' : '근무기록 추가';
+
+  // Worker select
+  const ws = document.getElementById('lWorker');
+  ws.innerHTML = '<option value="">선택</option>' + DB.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+
+  if (id) {
+    const l = DB.logs.find(x => x.id === id);
+    document.getElementById('lDate').value = l.date;
+    ws.value = l.worker_id;
+    filterLogBuildings();
+    setTimeout(() => document.getElementById('lBuilding').value = l.building_id, 50);
+    document.getElementById('lStart').value = l.start_time || '09:00';
+    document.getElementById('lEnd').value = l.end_time || '18:00';
+    document.getElementById('lBreak').value = l.break_min || 60;
+    document.getElementById('lExtra').value = l.extra_cost || 0;
+    document.getElementById('lMemo').value = l.memo || '';
+  } else {
+    document.getElementById('lDate').value = new Date().toISOString().slice(0,10);
+    ['lStart','lEnd'].forEach((i,k) => document.getElementById(i).value = k ? '18:00' : '09:00');
+    document.getElementById('lBreak').value = 60;
+    document.getElementById('lExtra').value = 0;
+    document.getElementById('lMemo').value = '';
+    filterLogBuildings();
+  }
+  document.getElementById('logModal').style.display = 'flex';
+}
+
+function filterLogBuildings() {
+  const wid = document.getElementById('lWorker').value;
+  const bs = document.getElementById('lBuilding');
+  const filtered = DB.buildings.filter(b => !wid || (b.worker_ids || []).includes(wid));
+  bs.innerHTML = '<option value="">선택</option>' + filtered.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  if (!filtered.length && wid) {
+    bs.innerHTML = '<option value="">배정된 건물 없음</option>';
+  }
+}
+
+function calcHours(start, end, breakMin) {
+  if (!start || !end) return 0;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  const mins = (eh * 60 + em) - (sh * 60 + sm) - (breakMin || 0);
+  return Math.max(0, mins / 60);
+}
+
+async function saveLog() {
+  const wid = document.getElementById('lWorker').value;
+  const bid = document.getElementById('lBuilding').value;
+  const date = document.getElementById('lDate').value;
+  if (!wid || !bid || !date) { showToast('담당자, 건물, 날짜를 입력해주세요'); return; }
+
+  const start = document.getElementById('lStart').value;
+  const end = document.getElementById('lEnd').value;
+  const breakMin = parseInt(document.getElementById('lBreak').value) || 0;
+  const hours = calcHours(start, end, breakMin);
+  const editId = document.getElementById('logEditId').value;
+
+  const data = {
+    date,
+    worker_id: wid,
+    building_id: bid,
+    start_time: start,
+    end_time: end,
+    break_min: breakMin,
+    hours: hours,
+    extra_cost: parseInt(document.getElementById('lExtra').value) || 0,
+    memo: document.getElementById('lMemo').value
+  };
+
+  if (editId) {
+    if (useLocal) {
+      const idx = DB.logs.findIndex(x => x.id === editId);
+      DB.logs[idx] = { ...DB.logs[idx], ...data };
+      saveLocalData();
+    } else {
+      await sbUpdate('logs', editId, data);
+      await loadAll();
+    }
+  } else {
+    if (useLocal) {
+      DB.logs.push({ ...data, id: genId(), created_at: new Date().toISOString() });
+      saveLocalData();
+    } else {
+      await sbInsert('logs', data);
+      await loadAll();
+    }
+  }
+  closeModal('logModal');
+  renderAll();
+  showToast('✅ 저장 완료');
+}
+
+function renderLogs() {
+  const month = document.getElementById('logMonth').value;
+  const logs = DB.logs.filter(l => l.date && l.date.startsWith(month));
+  const container = document.getElementById('logList');
+
+  if (!logs.length) {
+    container.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>근무기록이 없습니다</p></div>';
+    return;
+  }
+
+  // Group by building
+  const byBuilding = {};
+  logs.forEach(l => {
+    if (!byBuilding[l.building_id]) byBuilding[l.building_id] = [];
+    byBuilding[l.building_id].push(l);
+  });
+
+  container.innerHTML = '<div class="log-grid">' + Object.entries(byBuilding).map(([bid, bLogs]) => {
+    const building = DB.buildings.find(b => b.id === bid);
+    const totalHours = bLogs.reduce((s, l) => s + (l.hours || 0), 0);
+    const totalExtra = bLogs.reduce((s, l) => s + (l.extra_cost || 0), 0);
+    return `<div class="section log-card">
+      <div class="log-card-header">
+        <div>
+          <div class="log-building-name">🏢 ${building?.name || '(삭제된 건물)'}</div>
+          <div style="font-size:12px;color:var(--gray-400);margin-top:2px;">총 ${bLogs.length}회 · ${totalHours.toFixed(1)}시간${totalExtra ? ' · 추가비용 ' + fmtWon(totalExtra) : ''}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm staff-only" onclick="openLogModal()">+ 추가</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>담당자</th>
+              <th>근무시간</th>
+              <th class="staff-only">추가비용</th>
+              <th>메모</th>
+              <th class="staff-only">관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bLogs.sort((a,b) => a.date > b.date ? 1 : -1).map(l => {
+              const w = DB.workers.find(x => x.id === l.worker_id);
+              return `<tr>
+                <td>${l.date}</td>
+                <td>${w?.name || '-'}</td>
+                <td>${l.start_time || ''} ~ ${l.end_time || ''} <span style="color:var(--gray-400)">(${(l.hours||0).toFixed(1)}h)</span></td>
+                <td class="staff-only">${l.extra_cost ? fmtWon(l.extra_cost) : '-'}</td>
+                <td>${l.memo || '-'}</td>
+                <td class="staff-only">
+                  <button class="btn btn-ghost btn-sm" onclick="openLogModal('${l.id}')">수정</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteLog('${l.id}')">삭제</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+async function deleteLog(id) {
+  if (!confirm('삭제할까요?')) return;
+  if (useLocal) {
+    DB.logs = DB.logs.filter(x => x.id !== id);
+    saveLocalData();
+  } else {
+    await sbDelete('logs', id);
+    await loadAll();
+  }
+  renderAll();
+  showToast('삭제되었습니다');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  const month = document.getElementById('dashMonth').value;
+  // 영업팀은 직수행 건물의 매출·비용을 계산에서 뺌
+  const hiddenIds = new Set();
+  const moneyBuildings = DB.buildings.filter(b => !hiddenIds.has(b.id));
+  const logs = DB.logs.filter(l => l.date && l.date.startsWith(month) && !hiddenIds.has(l.building_id));
+
+  document.getElementById('dc-buildings').textContent = DB.buildings.length;
+  document.getElementById('dc-workers').textContent = DB.workers.length;
+
+  // Init map (debounced)
+  clearTimeout(window._dashMapTimer);
+  window._dashMapTimer = setTimeout(() => initDashMap(), 200);
+
+  // Unassigned buildings
+  const unassigned = DB.buildings.filter(b => !(b.worker_ids || []).length);
+  const uSection = document.getElementById('unassignedSection');
+  if (uSection) {
+    uSection.style.display = unassigned.length ? 'block' : 'none';
+    document.getElementById('unassignedCount').textContent = unassigned.length + '개';
+    const uBody = document.getElementById('unassignedTable');
+    if (uBody) uBody.innerHTML = unassigned.map(b => `<tr>
+      <td><span class="badge ${b.branch==='강남'?'badge-blue':'badge-green'}">${b.branch||'-'}</span></td>
+      <td><strong>${b.name}</strong></td>
+      <td style="font-size:12px;">${b.address||'-'}</td>
+      <td>${b.contract_amount ? '₩'+b.contract_amount.toLocaleString() : '-'}</td>
+      <td style="font-size:12px;">${b.memo||'-'}</td>
+    </tr>`).join('');
+  }
+
+  const totalRevenue = moneyBuildings.reduce((s, b) => s + (b.contract_amount || 0), 0);
+  document.getElementById('dc-revenue').textContent = fmtWon(totalRevenue);
+
+  // Calc labor cost from logs
+  let totalCost = 0;
+  logs.forEach(l => {
+    const w = DB.workers.find(x => x.id === l.worker_id);
+    if (!w) return;
+    if (w.type === 'hourly') {
+      totalCost += (w.wage || 0) * (l.hours || 0);
+    }
+    totalCost += (l.extra_cost || 0);
+  });
+  // Add monthly workers' prorated (simplified: full monthly wage)
+  const monthlyWorkers = new Set(logs.filter(l => {
+    const w = DB.workers.find(x => x.id === l.worker_id);
+    return w?.type === 'monthly';
+  }).map(l => l.worker_id));
+  monthlyWorkers.forEach(wid => {
+    const w = DB.workers.find(x => x.id === wid);
+    if (w) totalCost += w.wage;
+  });
+
+  document.getElementById('dc-cost').textContent = fmtWon(totalCost);
+  const profit = totalRevenue - totalCost;
+  const margin = totalRevenue ? Math.round(profit / totalRevenue * 100) : 0;
+  const profitEl = document.getElementById('dc-profit');
+  profitEl.textContent = fmtWon(profit);
+  profitEl.className = 'card-value ' + (profit >= 0 ? 'green' : 'red');
+  document.getElementById('dc-margin').textContent = `마진율 ${margin}%`;
+
+  // Building table
+  const btbody = document.getElementById('dashBuildingTable');
+  if (!moneyBuildings.length) {
+    btbody.innerHTML = '<tr><td colspan="7" class="empty">데이터 없음</td></tr>';
+  } else {
+    btbody.innerHTML = moneyBuildings.map(b => {
+      const bLogs = logs.filter(l => l.building_id === b.id);
+      const workers = (b.worker_ids || []).map(id => DB.workers.find(w => w.id === id)?.name).filter(Boolean);
+      let laborCost = 0;
+      bLogs.forEach(l => {
+        const w = DB.workers.find(x => x.id === l.worker_id);
+        if (!w) return;
+        if (w.type === 'hourly') laborCost += (w.wage || 0) * (l.hours || 0);
+        laborCost += (l.extra_cost || 0);
+      });
+      // Monthly: prorate by building count
+      const mw = new Set(bLogs.filter(l => { const w = DB.workers.find(x => x.id === l.worker_id); return w?.type === 'monthly'; }).map(l => l.worker_id));
+      mw.forEach(wid => {
+        const w = DB.workers.find(x => x.id === wid);
+        if (!w) return;
+        const bCount = DB.buildings.filter(b2 => (b2.worker_ids || []).includes(wid) && DB.logs.some(l => l.building_id === b2.id && l.worker_id === wid && l.date.startsWith(month))).length;
+        laborCost += bCount > 0 ? w.wage / bCount : 0;
+      });
+      const profit = (b.contract_amount || 0) - laborCost;
+      const margin = b.contract_amount ? Math.round(profit / b.contract_amount * 100) : 0;
+      const barClass = margin >= 30 ? '' : margin >= 10 ? 'warning' : 'danger';
+      return `<tr>
+        <td><span class="badge ${b.branch==='강남'?'badge-blue':'badge-green'}">${b.branch||'-'}</span></td>
+        <td><strong>${b.name}</strong></td>
+        <td><div class="assign-tags">${workers.map(n => `<span class="assign-tag">${n}</span>`).join('') || '<span class="badge badge-gray">미배정</span>'}</div></td>
+        <td>${fmtWon(b.contract_amount || 0)}</td>
+        <td>${fmtWon(Math.round(laborCost))}</td>
+        <td class="${profit >= 0 ? 'summary-positive' : 'summary-negative'}">${fmtWon(Math.round(profit))}</td>
+        <td style="min-width:80px;">
+          <div style="font-size:12px;font-weight:600;color:${margin>=30?'var(--green)':margin>=10?'var(--yellow)':'var(--red)'};">${margin}%</div>
+          <div class="profit-bar"><div class="profit-fill ${barClass}" style="width:${Math.max(0,Math.min(100,margin))}%"></div></div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  // 접힌 상태에서도 보이는 요약
+  const sumEl = document.getElementById('dashBuildingSummary');
+  if (sumEl) {
+    const rows = [...btbody.querySelectorAll('tr')];
+    const lossCnt = rows.filter(r => r.querySelector('.summary-negative')).length;
+    sumEl.innerHTML = `<b>${moneyBuildings.length}개</b> 건물${hiddenIds.size ? ` (직수행 ${hiddenIds.size}개 제외)` : ''} · 청구 <b>${fmtWon(totalRevenue)}</b> · 이윤 <b style="color:${profit >= 0 ? 'var(--green)' : 'var(--red)'};">${fmtWon(profit)}</b>`
+      + (lossCnt ? ` · <b style="color:var(--red);">적자 ${lossCnt}개</b>` : '');
+  }
+
+  // Worker table
+  const wtbody = document.getElementById('dashWorkerTable');
+  if (!DB.workers.length) {
+    wtbody.innerHTML = '<tr><td colspan="7" class="empty">데이터 없음</td></tr>';
+  } else {
+    wtbody.innerHTML = DB.workers.map(w => {
+      const wLogs = logs.filter(l => l.worker_id === w.id);
+      const days = new Set(wLogs.map(l => l.date)).size;
+      const hours = wLogs.reduce((s, l) => s + (l.hours || 0), 0);
+      const bCount = DB.buildings.filter(b => (b.worker_ids || []).includes(w.id)).length;
+      const pay = w.type === 'monthly' ? w.wage : Math.round(w.wage * hours);
+      return `<tr style="cursor:pointer;" onclick="filterDashMapByWorker('${w.id}', this)" title="클릭 시 지도에서 담당 건물만 표시">
+        <td><strong>${w.name}</strong> <span style="font-size:10px;color:var(--gray-400);">🗺️</span></td>
+        <td><span class="badge ${w.type === 'monthly' ? 'badge-blue' : 'badge-yellow'}">${w.type === 'monthly' ? '월급제' : '시급제'}</span></td>
+        <td><span class="badge badge-gray">${bCount}개</span></td>
+        <td class="summary-positive staff-only">${fmtWon(pay)}</td>
+        <td>${days}일</td>
+        <td>${hours.toFixed(1)}h</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ==================== SETTLEMENT ====================
+function renderSettlement() {
+  const month = document.getElementById('settleMonth').value;
+  const logs = DB.logs.filter(l => l.date && l.date.startsWith(month));
+
+  // Worker settlement
+  const stbody = document.getElementById('settleTable');
+  if (!DB.workers.length) {
+    stbody.innerHTML = '<tr><td colspan="8" class="empty">데이터 없음</td></tr>';
+  } else {
+    stbody.innerHTML = DB.workers.map(w => {
+      const wLogs = logs.filter(l => l.worker_id === w.id);
+      const days = new Set(wLogs.map(l => l.date)).size;
+      const hours = wLogs.reduce((s, l) => s + (l.hours || 0), 0);
+      const grossPay = w.type === 'monthly' ? w.wage : Math.round(w.wage * hours);
+      const insurance = Math.round(grossPay * 0.0907); // 4대보험 근로자부담 약 9.07%
+      const netPay = grossPay - insurance;
+      return `<tr>
+        <td><strong>${w.name}</strong></td>
+        <td><span class="badge ${w.type === 'monthly' ? 'badge-blue' : 'badge-yellow'}">${w.type === 'monthly' ? '월급제' : '시급제'}</span></td>
+        <td>${days}일</td>
+        <td>${hours.toFixed(1)}h</td>
+        <td>${fmtWon(w.wage)}</td>
+        <td class="summary-positive">${fmtWon(grossPay)}</td>
+        <td style="color:var(--gray-500);">▼ ${fmtWon(insurance)}</td>
+        <td><strong>${fmtWon(netPay)}</strong></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Building settlement
+  const sbtbody = document.getElementById('settleBuildingTable');
+  if (!DB.buildings.length) {
+    sbtbody.innerHTML = '<tr><td colspan="7" class="empty">데이터 없음</td></tr>';
+  } else {
+    sbtbody.innerHTML = DB.buildings.map(b => {
+      const bLogs = logs.filter(l => l.building_id === b.id);
+      let laborCost = 0;
+      bLogs.forEach(l => {
+        const w = DB.workers.find(x => x.id === l.worker_id);
+        if (!w) return;
+        if (w.type === 'hourly') laborCost += (w.wage || 0) * (l.hours || 0);
+      });
+      const extraCost = bLogs.reduce((s, l) => s + (l.extra_cost || 0), 0);
+      const mw = new Set(bLogs.filter(l => { const w = DB.workers.find(x => x.id === l.worker_id); return w?.type === 'monthly'; }).map(l => l.worker_id));
+      mw.forEach(wid => {
+        const w = DB.workers.find(x => x.id === wid);
+        if (!w) return;
+        const bCount = DB.buildings.filter(b2 => (b2.worker_ids || []).includes(wid) && DB.logs.some(l => l.building_id === b2.id && l.worker_id === wid && l.date.startsWith(month))).length;
+        laborCost += bCount > 0 ? w.wage / bCount : 0;
+      });
+      const totalCost = Math.round(laborCost) + extraCost;
+      const revenue = b.contract_amount || 0;
+      const profit = revenue - totalCost;
+      const margin = revenue ? Math.round(profit / revenue * 100) : 0;
+      const status = margin >= 30 ? ['badge-green','양호'] : margin >= 10 ? ['badge-yellow','주의'] : ['badge-red','위험'];
+      return `<tr>
+        <td><strong>${b.name}</strong></td>
+        <td>${fmtWon(revenue)}</td>
+        <td>${fmtWon(Math.round(laborCost))}</td>
+        <td>${fmtWon(extraCost)}</td>
+        <td class="${profit>=0?'summary-positive':'summary-negative'}">${fmtWon(profit)}</td>
+        <td>${margin}%</td>
+        <td><span class="badge ${status[0]}">${status[1]}</span></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ==================== 직수행 현황 ====================
+function directCostRec(bId, month) {
+  return (DB.directCosts || []).find(d => d.building_id === bId && d.month === month) || null;
+}
+// 직수행 견적 배분: 실제 수행비 기준 70% / 미화팀 10% / 회사 이윤 20%
+const DIRECT_COST_RATE = 0.7;
+const DIRECT_TEAM_RATE = 0.1;
+const DIRECT_COMPANY_RATE = 0.2;
+function renderDirect(force) {
+  const tbody = document.getElementById('dcTable');
+  if (!tbody || !isFull()) return;
+  // 입력 중인 칸이 있으면 자동 동기화로 덮어쓰지 않음
+  if (!force && document.activeElement && document.activeElement.classList.contains('dc-input')) return;
+  const month = document.getElementById('dcMonth').value;
+  const br = document.getElementById('dcBranch').value;
+  const list = DB.buildings.filter(b => b.exec_type === '직수행' && (br === 'all' || b.branch === br))
+    .sort((a, b) => (a.branch || '').localeCompare(b.branch || '', 'ko') || a.name.localeCompare(b.name, 'ko'));
+  // ① 월 매출  ② 직수행 견적  ③ 실제 수행비
+  const rows = list.map(b => {
+    const rec = directCostRec(b.id, month);
+    const revenue = b.contract_amount || 0;
+    const quote = b.direct_quote == null ? null : Number(b.direct_quote);
+    const actual = rec ? rec.amount : null;
+    const salesProfit = quote === null ? null : revenue - quote;                                   // ① − ②
+    const companyProfit = quote === null ? null : Math.round(quote * DIRECT_COMPANY_RATE);         // ② × 20%
+    const teamBase = quote === null ? null : Math.round(quote * DIRECT_TEAM_RATE);                 // ② × 10%
+    const saving = quote === null || actual === null ? null : Math.round(quote * DIRECT_COST_RATE) - actual; // ② × 70% − ③
+    const teamProfit = saving === null ? null : quote - actual - companyProfit;                    // = 10% + 절감액
+    const costRate = quote && actual !== null ? actual / quote * 100 : null;
+    const totalProfit = actual === null ? null : revenue - actual;                                 // ① − ③
+    const margin = totalProfit === null || !revenue ? null : totalProfit / revenue * 100;
+    return { b, revenue, quote, actual, salesProfit, companyProfit, teamBase, saving, teamProfit, costRate, totalProfit, margin };
+  });
+  const entered = rows.filter(r => r.actual !== null);
+  const sum = (arr, f) => arr.reduce((s, r) => s + (r[f] || 0), 0);
+  const has = (arr, f) => arr.filter(r => r[f] !== null);
+  const tRev = sum(rows, 'revenue'), tQuote = sum(rows, 'quote');
+  const tSales = sum(has(rows, 'salesProfit'), 'salesProfit');
+  const tCompany = sum(has(rows, 'companyProfit'), 'companyProfit');
+  const eAct = sum(entered, 'actual');
+  const teamRows = has(rows, 'teamProfit'), tTeam = sum(teamRows, 'teamProfit');
+  const tTeamBase = sum(teamRows, 'teamBase'), tSaving = sum(teamRows, 'saving');
+  const eQuote = sum(teamRows, 'quote');
+  const eRev = sum(entered, 'revenue'), tTotal = eRev - eAct;
+  const tMargin = eRev ? tTotal / eRev * 100 : null;
+  const ms = marginStatus(tMargin);
+  const signWon = v => (v > 0 ? '+' : v < 0 ? '-' : '') + fmtWon(Math.abs(v));
+  const col = v => v === null ? '' : v < 0 ? 'summary-negative' : 'summary-positive';
+  const kcol = v => v < 0 ? '#DC2626' : '#16A34A';
+  const sub = t => `<div class="pf-vendor" style="text-align:right;">${t}</div>`;
+  const won = v => v < 0 ? signWon(v) : fmtWon(v);   // 음수는 -₩ 형식
+  document.getElementById('dcCards').innerHTML = `
+    <div class="card"><div class="card-label">① 월 매출</div><div class="card-value">${fmtWon(tRev)}</div><div class="card-sub">직수행 ${rows.length}개 건물</div></div>
+    <div class="card"><div class="card-label">② 직수행 견적</div><div class="card-value">${fmtWon(tQuote)}</div><div class="card-sub">견적 입력 ${has(rows, 'quote').length} / ${rows.length}</div></div>
+    <div class="card"><div class="card-label">③ 실제 수행비</div><div class="card-value">${fmtWon(eAct)}</div><div class="card-sub">입력 ${entered.length} / ${rows.length}${eQuote ? ` · 견적의 ${(eAct / eQuote * 100).toFixed(1)}%` : ''}</div></div>
+    <div class="card"><div class="card-label">영업팀 이익 <span class="th-sub" style="display:inline;">① − ②</span></div><div class="card-value" style="color:${kcol(tSales)};">${won(tSales)}</div><div class="card-sub">영업이익 탭과 같은 금액</div></div>
+    <div class="card"><div class="card-label">미화팀 이익 <span class="th-sub" style="display:inline;">10% + 절감액</span></div><div class="card-value" style="color:${kcol(tTeam)};">${teamRows.length ? won(tTeam) : '-'}</div><div class="card-sub">${teamRows.length ? `기본 ${fmtWon(tTeamBase)} · 절감 ${signWon(tSaving)}` : '실제 수행비 입력 후 계산'}</div></div>
+    <div class="card"><div class="card-label">회사 이윤 <span class="th-sub" style="display:inline;">견적 × 20%</span></div><div class="card-value" style="color:${kcol(tCompany)};">${won(tCompany)}</div><div class="card-sub">견적 기준 고정</div></div>
+    <div class="card"><div class="card-label">회사 전체 이익 <span class="th-sub" style="display:inline;">① − ③</span></div><div class="card-value" style="color:${kcol(tTotal)};">${entered.length ? won(tTotal) : '-'}</div><div class="card-sub">이익률 <strong style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</strong></div></div>`;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty"><div class="empty-icon">🧽</div><p>직수행 건물이 없어요. 건물 탭 → 수정에서 수행방식을 \'직수행\'으로 지정해주세요.</p></div></td></tr>';
+    document.getElementById('dcFoot').innerHTML = '';
+    return;
+  }
+  const dash = '<span class="pf-missing">-</span>';
+  tbody.innerHTML = rows.map(r => {
+    const st = marginStatus(r.margin);
+    const rateColor = r.costRate === null ? '' : r.costRate > DIRECT_COST_RATE * 100 ? '#DC2626' : '#16A34A';
+    return `<tr style="cursor:default;">
+      <td><span class="badge ${r.b.branch === '강남' ? 'badge-blue' : 'badge-green'}">${r.b.branch || '-'}</span></td>
+      <td><strong style="cursor:pointer;" onclick="openBuildingModal('${r.b.id}')">${r.b.name}</strong></td>
+      <td class="num">${fmtWon(r.revenue)}</td>
+      <td class="num">${r.quote === null ? '<span class="pf-missing">미입력</span>' : fmtWon(r.quote)}</td>
+      <td class="num"><input class="dc-input ${r.actual === null ? 'empty' : ''}" type="number" min="0" placeholder="입력" value="${r.actual === null ? '' : r.actual}"
+        data-b="${r.b.id}" onchange="saveDirectCost(this)" onkeydown="if(event.key==='Enter')this.blur()">
+        ${r.costRate === null ? '' : `<div class="pf-vendor" style="text-align:right;color:${rateColor};">견적의 ${r.costRate.toFixed(1)}%</div>`}</td>
+      <td class="num ${col(r.salesProfit)}">${r.salesProfit === null ? dash : won(r.salesProfit)}</td>
+      <td class="num ${col(r.teamProfit)}">${r.teamProfit === null ? dash : won(r.teamProfit) + sub(`기본 ${fmtWon(r.teamBase)} · ${r.saving >= 0 ? '절감' : '초과'} ${signWon(r.saving)}`)}</td>
+      <td class="num ${col(r.companyProfit)}">${r.companyProfit === null ? dash : won(r.companyProfit)}</td>
+      <td class="num ${col(r.totalProfit)}" style="font-weight:700;">${r.totalProfit === null ? dash : won(r.totalProfit)}</td>
+      <td class="num" style="color:${st.color};font-weight:600;">${r.margin === null ? dash : r.margin.toFixed(1) + '%'}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('dcFoot').innerHTML = `<tr>
+    <td colspan="2">합계 (${rows.length}개 · 수행비 입력 ${entered.length}개)</td>
+    <td class="num">${fmtWon(tRev)}</td><td class="num">${fmtWon(tQuote)}</td><td class="num">${fmtWon(eAct)}</td>
+    <td class="num ${col(tSales)}">${won(tSales)}</td>
+    <td class="num ${col(tTeam)}">${teamRows.length ? won(tTeam) : '-'}</td>
+    <td class="num ${col(tCompany)}">${won(tCompany)}</td>
+    <td class="num ${col(tTotal)}">${entered.length ? won(tTotal) : '-'}</td>
+    <td class="num" style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</td>
+  </tr>`;
+}
+async function saveDirectCost(inp) {
+  const bId = inp.dataset.b, month = document.getElementById('dcMonth').value;
+  const raw = inp.value.trim();
+  const rec = directCostRec(bId, month);
+  try {
+    if (raw === '') {
+      if (rec) { await sbDelete('direct_costs', rec.id); DB.directCosts = DB.directCosts.filter(d => d !== rec); }
+    } else {
+      const amount = Math.max(0, parseInt(raw) || 0);
+      const saved = await sbUpsert('direct_costs', [{ building_id: bId, month, amount, updated_at: new Date().toISOString() }], 'building_id,month');
+      DB.directCosts = DB.directCosts.filter(d => !(d.building_id === bId && d.month === month)).concat(saved);
+    }
+    renderDirect(true);
+    renderProfit();
+    showToast('✅ 실제 수행비 저장');
+  } catch (e) {
+    showToast('❌ 저장 실패: ' + e.message, 4000);
+  }
+}
+
+// ==================== PROFIT (영업이익) ====================
+// 투입금액: vendor_cost 칸 값 → 없으면 메모의 '용역업체 납부 ₩…' → 둘 다 없으면 null(미입력)
+function vendorCostOf(b) {
+  if (b.vendor_cost !== undefined && b.vendor_cost !== null) return Number(b.vendor_cost) || 0;
+  const m = (b.memo || '').match(/용역업체 납부\s*₩\s*([\d,]+)/);
+  return m ? parseInt(m[1].replace(/,/g, '')) : null;
+}
+function setMemoVendorCost(memo, val) {
+  memo = memo || '';
+  const re = /용역업체 납부\s*₩\s*[\d,]+/;
+  if (val === null) return memo.replace(/용역업체 납부\s*₩\s*[\d,]+\s*(\/\s*)?/, '').replace(/\n{2,}/g, '\n').trim();
+  const txt = '용역업체 납부 ₩' + val.toLocaleString('ko-KR');
+  if (re.test(memo)) return memo.replace(re, txt);
+  return memo ? memo + '\n' + txt : txt;
+}
+function memoField(b, key) {
+  const m = (b.memo || '').match(new RegExp(key + ':\\s*([^·\\n]+)'));
+  return m ? m[1].trim() : '';
+}
+// 급여정산 탭과 같은 방식의 건물별 월 인건비(+기타비용)
+function buildingLaborCost(b, month) {
+  const bLogs = DB.logs.filter(l => l.building_id === b.id && l.date && l.date.startsWith(month));
+  let labor = 0;
+  bLogs.forEach(l => {
+    const w = DB.workers.find(x => x.id === l.worker_id);
+    if (w && w.type === 'hourly') labor += (w.wage || 0) * (l.hours || 0);
+  });
+  const extra = bLogs.reduce((s, l) => s + (l.extra_cost || 0), 0);
+  const mw = new Set(bLogs.filter(l => DB.workers.find(x => x.id === l.worker_id)?.type === 'monthly').map(l => l.worker_id));
+  mw.forEach(wid => {
+    const w = DB.workers.find(x => x.id === wid);
+    if (!w) return;
+    const bCount = DB.buildings.filter(b2 => (b2.worker_ids || []).includes(wid) && DB.logs.some(l => l.building_id === b2.id && l.worker_id === wid && l.date && l.date.startsWith(month))).length;
+    labor += bCount > 0 ? w.wage / bCount : 0;
+  });
+  return Math.round(labor) + extra;
+}
+
+let _pfSort = { k: 'profit', dir: -1 };
+let _pfComposing = false;
+function initProfitControls() {
+  const s = document.getElementById('pfSearch');
+  s.addEventListener('compositionstart', () => { _pfComposing = true; });
+  s.addEventListener('compositionend', () => { _pfComposing = false; renderProfit(); });
+  s.addEventListener('input', () => { if (!_pfComposing) renderProfit(); });
+  document.querySelectorAll('.pf-table th.sortable').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    _pfSort = _pfSort.k === k ? { k, dir: -_pfSort.dir } : { k, dir: (k === 'name' || k === 'branch') ? 1 : -1 };
+    renderProfit();
+  }));
+}
+
+// 영업 기준 수행원가: 직수행 → 둥지 견적비, 그 외 → 외주 수행비
+function profitRows() {
+  const branch = document.getElementById('pfBranch').value;
+  const ex = document.getElementById('pfExec').value;
+  const q = document.getElementById('pfSearch').value.trim().replace(/\s+/g, '').toLowerCase();
+  const hideZero = document.getElementById('pfHideZero').checked;
+  return DB.buildings.map(b => {
+    const direct = b.exec_type === '직수행';
+    const revenue = b.contract_amount || 0;
+    const vendorRaw = direct ? null : vendorCostOf(b);
+    const quoteRaw = direct ? (b.direct_quote == null ? null : Number(b.direct_quote)) : null;
+    const costRaw = direct ? quoteRaw : vendorRaw;
+    const cost = costRaw || 0;
+    const profit = revenue - cost;
+    const margin = revenue ? profit / revenue * 100 : null;
+    return { b, id: b.id, name: b.name, branch: b.branch || '', exec: EXEC_LABEL[b.exec_type] || '미지정', direct,
+             vendorName: memoField(b, '업체'), revenue, vendor: vendorRaw, quote: quoteRaw, cost,
+             missing: costRaw === null, profit, margin };
+  }).filter(r => {
+    if (branch !== 'all' && r.branch !== branch) return false;
+    // 수행방식 필터: 고른 방식만 (미지정 = 수행방식이 비어 있는 건물)
+    if (ex === 'none' ? !!EXEC_LABEL[r.b.exec_type] : (ex !== 'all' && r.b.exec_type !== ex)) return false;
+    if (hideZero && !r.revenue) return false;
+    if (q && !(r.name + r.vendorName).replace(/\s+/g, '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function marginStatus(m) {
+  if (m === null) return { color: 'var(--gray-300)', label: '-' };
+  if (m < 0) return { color: '#DC2626', label: '적자' };
+  if (m < 10) return { color: '#EA580C', label: '위험' };
+  if (m < 30) return { color: '#CA8A04', label: '주의' };
+  return { color: '#16A34A', label: '양호' };
+}
+
+function renderProfit() {
+  const tbody = document.getElementById('pfTable');
+  if (!tbody) return;
+  const rows = profitRows();
+  const { k, dir } = _pfSort;
+  rows.sort((a, b) => {
+    const va = a[k], vb = b[k];
+    if (va === null || va === undefined) return 1; if (vb === null || vb === undefined) return -1;
+    if (typeof va === 'string') return va.localeCompare(vb, 'ko') * dir;
+    return (va - vb) * dir;
+  });
+  document.querySelectorAll('.pf-table th.sortable').forEach(th => {
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === k ? (dir > 0 ? ' ▲' : ' ▼') : '');
+  });
+
+  const sum = f => rows.reduce((s, r) => s + (r[f] || 0), 0);
+  const tRev = sum('revenue'), tVen = sum('vendor'), tQuote = sum('quote'), tCost = tVen + tQuote, tProfit = tRev - tCost;
+  const tMargin = tRev ? tProfit / tRev * 100 : null;
+  const loss = rows.filter(r => r.profit < 0).length;
+  const missing = rows.filter(r => r.missing).length;
+  const ms = marginStatus(tMargin);
+  document.getElementById('pfCards').innerHTML = `
+    <div class="card"><div class="card-label">월 건물주 청구</div><div class="card-value">${fmtWon(tRev)}</div><div class="card-sub">${rows.length}개 건물</div></div>
+    <div class="card"><div class="card-label">월 수행원가</div><div class="card-value">${fmtWon(tCost)}</div><div class="card-sub">외주 ${fmtWon(tVen)} · 둥지 견적 ${fmtWon(tQuote)}</div></div>
+    <div class="card"><div class="card-label">월 영업이익</div><div class="card-value" style="color:${tProfit < 0 ? '#DC2626' : '#16A34A'};">${fmtWon(tProfit)}</div><div class="card-sub">이익률 <strong style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</strong></div></div>
+    <div class="card"><div class="card-label">점검 필요</div><div class="card-value">${loss}<span style="font-size:14px;color:var(--gray-400);font-weight:500;"> 적자</span></div><div class="card-sub">수행원가 미입력 ${missing}개</div></div>`;
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-icon">📈</div><p>조건에 맞는 건물이 없습니다</p></div></td></tr>';
+    document.getElementById('pfFoot').innerHTML = '';
+    return;
+  }
+  const dash = '<span class="pf-missing">-</span>', miss = '<span class="pf-missing">미입력</span>';
+  tbody.innerHTML = rows.map(r => {
+    const st = marginStatus(r.margin);
+    const w = r.margin === null ? 0 : Math.max(0, Math.min(100, Math.abs(r.margin)));
+    return `<tr onclick="openBuildingModal('${r.id}')">
+      <td><span class="badge ${r.branch === '강남' ? 'badge-blue' : 'badge-green'}">${r.branch || '-'}</span></td>
+      <td><strong>${r.name}</strong>${r.vendorName ? `<div class="pf-vendor">${r.vendorName}</div>` : ''}</td>
+      <td>${execBadge(r.b.exec_type)}</td>
+      <td class="num">${fmtWon(r.revenue)}</td>
+      <td class="num">${r.direct ? dash : (r.vendor === null ? miss : fmtWon(r.vendor))}</td>
+      <td class="num">${r.direct ? (r.quote === null ? miss : fmtWon(r.quote)) : dash}</td>
+      <td class="num ${r.profit >= 0 ? 'summary-positive' : 'summary-negative'}">${fmtWon(r.profit)}</td>
+      <td class="num"><div class="pf-margin">
+        <span style="color:${st.color};font-weight:600;">${r.margin === null ? '-' : r.margin.toFixed(1) + '%'}</span>
+        <div class="pf-margin-track"><div class="pf-margin-fill" style="width:${w}%;background:${st.color};"></div></div>
+      </div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pfFoot').innerHTML = `<tr>
+    <td colspan="3">합계 (${rows.length}개)</td>
+    <td class="num">${fmtWon(tRev)}</td><td class="num">${fmtWon(tVen)}</td><td class="num">${fmtWon(tQuote)}</td>
+    <td class="num ${tProfit >= 0 ? 'summary-positive' : 'summary-negative'}">${fmtWon(tProfit)}</td>
+    <td class="num" style="color:${ms.color};">${tMargin === null ? '-' : tMargin.toFixed(1) + '%'}</td>
+  </tr>`;
+}
+
+function exportProfitCsv() {
+  const rows = profitRows();
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['지점','건물명','업체','수행방식','건물주 청구','외주 수행비','둥지 견적비','영업이익','이익률(%)'].map(esc).join(',')];
+  rows.forEach(r => lines.push([r.branch, r.name, r.vendorName, r.exec, r.revenue, r.vendor ?? '', r.quote ?? '', r.profit, r.margin === null ? '' : r.margin.toFixed(1)].map(esc).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `둥지_건물별_영업이익_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ==================== 섹션 접기/펼치기 (상태는 이 브라우저에 기억) ====================
+function toggleFold(id, force) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const collapsed = force !== undefined ? force : !el.classList.contains('collapsed');
+  el.classList.toggle('collapsed', collapsed);
+  const btn = el.querySelector('.fold-btn');
+  if (btn) btn.textContent = collapsed ? '펼치기 ▼' : '접기 ▲';
+  if (force === undefined) { try { localStorage.setItem('fold_' + id, collapsed ? '1' : '0'); } catch (e) {} }
+}
+function restoreFolds() {
+  document.querySelectorAll('.fold').forEach(el => {
+    let v = null;
+    try { v = localStorage.getItem('fold_' + el.id); } catch (e) {}
+    toggleFold(el.id, v === null ? true : v === '1');
+  });
+}
+
+function exportSettlement() {
+  showToast('📊 Supabase 연결 후 CSV 내보내기 지원 예정');
+}
+
+// ==================== UTILS ====================
+function fmtWon(n) {
+  if (n === undefined || n === null || isNaN(n)) return '-';
+  return '₩' + Math.round(n).toLocaleString('ko-KR');
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+
+}
+
+function showToast(msg, duration = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.style.display = 'none'; });
+});
+</script>
+
+<!-- DB 설정: 둥지_권한설정.sql 참고 (로그인 권한 · RLS · 영업팀용 workers_sales·logs_sales 뷰 · direct_costs) -->
 
 </body>
 </html>
